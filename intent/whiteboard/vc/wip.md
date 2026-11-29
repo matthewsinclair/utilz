@@ -3,9 +3,9 @@ node: vc
 name: Validation Claude
 role: validation
 session_id: ea527959-efe9-40d0-9854-b34ee777d8f3
-heartbeat_at: 2026-11-29 15:24Z
-status: active
-focus: "Holds for hv's word. Utilz is parked: spcz (ST6ae5a79), ST0029, STb234935, ST27a3dbd (syncz's delete pass first, high: hv does not use syncz --delete until a release ships its fix) and STe8b4aa9 (devbin's amended contract, hv decision 74). RESUME: ~/Devel/scratch/utilz-vc/RESUME.md"
+heartbeat_at: 2026-11-29 15:43Z
+status: paused
+focus: "Released on hv's word (hv decision 75). Utilz is parked: spcz (ST6ae5a79), ST0029, STb234935, ST27a3dbd (syncz's delete pass first, high: hv does not use syncz --delete until a release ships its fix) and STe8b4aa9 (devbin's amended contract, hv decisions 74 and 75). vc's record commits of 29 Nov stay local until Utilz's next real push. RESUME: ~/Devel/scratch/utilz-vc/RESUME.md"
 claims: []
 ---
 

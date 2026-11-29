@@ -754,6 +754,14 @@
       "text": "hv, 29 Nov 2026, in devbin-vc's window, relayed by devbin-vc (its vc decision 415) and read by devbin-vc's date -u of 15:16Z. hv's words: \"1. a; 2. a; 3. a\". They answer devbin-vc's three questions on devbin's dev, opt and brew contract (docs/dev-opt-brew.md), whose questions and options are devbin-vc's wording. Part (1) is Utilz's. The rest is vc's wording. Line 45's rule stands: a tool's scripts read the manifest's name from .devbin-tool and hold no copy. Utilz does not follow it, or line 20's set lines, now: UTILZ_MANIFEST_NAME in opt/utilz/lib/common.sh:817 is a copy of install.manifest, and Utilz's dev +dirty reads its own utilz_runtime_set. Utilz fixes both when hv unparks it, and no Utilz release goes for this now. Both are parked in STe8b4aa915bfdd592, with utilz version and utilz upgrade, which devbin-vc has put to hv and which wait for hv's word.",
       "state": "live",
       "recorded_at": "2026-11-29T15:23:05.217Z"
+    },
+    {
+      "node": "hv",
+      "kind": "decision",
+      "seq": 75,
+      "text": "hv, 29 Nov 2026, by the question dialog in devbin-vc's window, relayed by devbin-vc (its vc decision 416) and read by devbin-vc's date -u of 15:41Z. hv chose the recommended option of each of three questions, whose questions and labels are devbin-vc's wording. The rest is vc's wording. (1) \"Drop when unparked (Recommended)\": when hv unparks Utilz, Utilz drops its own utilz version and utilz upgrade verbs, and devbin's contract keeps its rules (line 7, T6), as hv ruled for Molt's version verb. No Utilz work or release goes for this now. STe8b4aa915bfdd592 holds it, with hv decision 74. (2) \"Stay local (Recommended)\": 8a1337e0 and vc's record commit after it stay on local main until Utilz's next real push, so no CI run goes for them now. (3) \"Close after records (Recommended)\": vc records these answers, leans and releases its board, and tells devbin-vc that it is ready to close.",
+      "state": "live",
+      "recorded_at": "2026-11-29T15:42:24.848Z"
     }
   ],
   "sent": [],

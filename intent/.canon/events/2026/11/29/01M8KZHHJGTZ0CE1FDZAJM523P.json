@@ -1,0 +1,15 @@
+{
+  "id": "01M8KZHHJGTZ0CE1FDZAJM523P",
+  "ts": "2026-11-29T15:42:24.848Z",
+  "principal": "Matthew Sinclair <hello@matthewsinclair.com>",
+  "project_id": "072a1cea-7b04-4cf9-aa51-0995f6d9d7a0",
+  "op": "wb.decide",
+  "subject": {
+    "type": "node",
+    "id": "hv"
+  },
+  "payload": {
+    "kind": "decision",
+    "text": "hv, 29 Nov 2026, by the question dialog in devbin-vc's window, relayed by devbin-vc (its vc decision 416) and read by devbin-vc's date -u of 15:41Z. hv chose the recommended option of each of three questions, whose questions and labels are devbin-vc's wording. The rest is vc's wording. (1) \"Drop when unparked (Recommended)\": when hv unparks Utilz, Utilz drops its own utilz version and utilz upgrade verbs, and devbin's contract keeps its rules (line 7, T6), as hv ruled for Molt's version verb. No Utilz work or release goes for this now. STe8b4aa915bfdd592 holds it, with hv decision 74. (2) \"Stay local (Recommended)\": 8a1337e0 and vc's record commit after it stay on local main until Utilz's next real push, so no CI run goes for them now. (3) \"Close after records (Recommended)\": vc records these answers, leans and releases its board, and tells devbin-vc that it is ready to close."
+  }
+}
