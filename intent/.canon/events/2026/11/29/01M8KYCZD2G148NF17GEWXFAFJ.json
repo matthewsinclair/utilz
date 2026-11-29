@@ -1,0 +1,14 @@
+{
+  "id": "01M8KYCZD2G148NF17GEWXFAFJ",
+  "ts": "2026-11-29T15:22:26.597Z",
+  "principal": "Matthew Sinclair <hello@matthewsinclair.com>",
+  "project_id": "072a1cea-7b04-4cf9-aa51-0995f6d9d7a0",
+  "op": "st.new",
+  "subject": {
+    "type": "thread",
+    "id": "STe8b4aa915bfdd592"
+  },
+  "payload": {
+    "title": "Utilz follows devbin's amended dev, opt and brew contract, the manifest's name first"
+  }
+}

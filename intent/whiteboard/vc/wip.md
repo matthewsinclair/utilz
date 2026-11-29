@@ -2,10 +2,10 @@
 node: vc
 name: Validation Claude
 role: validation
-session_id: bbf0140c-70da-4570-8e04-c18e29c296ad
-heartbeat_at: 2026-11-27 09:44Z
+session_id: ea527959-efe9-40d0-9854-b34ee777d8f3
+heartbeat_at: 2026-11-29 15:24Z
 status: active
-focus: "Folded after hv decision 72's close-out; holds for hv's word. Utilz is parked: spcz (ST6ae5a79), ST0029, STb234935 and ST27a3dbd (syncz's delete pass first, high: hv does not use syncz --delete until a release ships its fix). RESUME: ~/Devel/scratch/utilz-vc/RESUME.md"
+focus: "Holds for hv's word. Utilz is parked: spcz (ST6ae5a79), ST0029, STb234935, ST27a3dbd (syncz's delete pass first, high: hv does not use syncz --delete until a release ships its fix) and STe8b4aa9 (devbin's amended contract, hv decision 74). RESUME: ~/Devel/scratch/utilz-vc/RESUME.md"
 claims: []
 ---
 
