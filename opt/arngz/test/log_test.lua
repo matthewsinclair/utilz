@@ -721,7 +721,7 @@ arm("a phase's Lua error", function()
   local f = new_fake()
   _G.arngz_screens = watcher_of(f, log)
   M.observe = function() error("observe raised on purpose", 0) end
-  local response = run_engine(f, { verb = "apply", desk = { desk = "zeopit", displays = {} }, options = {},
+  local response = run_engine(f, { verb = "apply", desk = { desk = "zincit", displays = {} }, options = {},
     run = "R-APPLY", log = log })
   local recs = records(log)
   check("phase error: the apply answers, as a failure", response and response.status == "error", response and response.status)
@@ -740,7 +740,7 @@ arm("a second apply", function()
   local f = new_fake()
   M.observe = function() return world_fixture() end
   _G.arngz_running = { verb = "apply", at = "2026-11-23T05:00:00Z" }
-  local ok, response = pcall(run_engine, f, { verb = "apply", desk = { desk = "zeopit", displays = {} }, options = {},
+  local ok, response = pcall(run_engine, f, { verb = "apply", desk = { desk = "zincit", displays = {} }, options = {},
     run = "R-SECOND", log = log })
   _G.arngz_running = nil
   if not ok then error(response, 0) end
@@ -986,7 +986,7 @@ arm("the displays settle", function()
   f = new_fake()
   reads = 0
   _G.arngz_screens = watcher_of(f, log, true)
-  response = run_engine(f, { verb = "discover", options = { grid = "8x4", name = "zeopit",
+  response = run_engine(f, { verb = "discover", options = { grid = "8x4", name = "zincit",
     quiet = { began = string.format("%.3f", f.clock - P.QUIET_LIMIT) } }, run = "R-SAVE", log = log })
   recs = records(log)
   check("gate: displays still changing at QUIET_LIMIT refuse discover --save, no desk, nothing read",
@@ -1847,7 +1847,7 @@ local function discover_save_run(named_on_show, options, run, fail_back)
 end
 
 arm("Save Desk names a window on a desktop not shown", function()
-  local response, shows, shown, start, recs = discover_save_run(true, { grid = "8x4", name = "zeopit", save = "zeopit" }, "R-SAVE1")
+  local response, shows, shown, start, recs = discover_save_run(true, { grid = "8x4", name = "zincit", save = "zincit" }, "R-SAVE1")
   -- ic's W4: the report opens with hv's line for each space, and the run log
   -- holds each space's counts and the window list's totals.
   local spaces = #F.base_world().screens[1].spaces
@@ -1874,14 +1874,14 @@ arm("Save Desk names a window on a desktop not shown", function()
   check("save: discover showed that desktop and then the start desktop again",
     shows[1] == 12 and shown == start, L.ids(shows))
 
-  local refused = discover_save_run(false, { grid = "8x4", name = "zeopit", save = "zeopit", force = true }, "R-SAVE2")
+  local refused = discover_save_run(false, { grid = "8x4", name = "zincit", save = "zincit", force = true }, "R-SAVE2")
   check("save: a window still not named refuses --save, though --force, and names it",
     refused and refused.kind == "refused" and refused.desk == nil
       and string.find(tostring(refused.error), "1 window could not be named", 1, true) ~= nil
       and refused.gaps and refused.gaps[1] and string.find(refused.gaps[1], "not recorded: Safari on desktop 2 on", 1, true) ~= nil,
     refused and tostring(refused.error))
 
-  local with_gaps = discover_save_run(false, { grid = "8x4", name = "zeopit", save = "zeopit", with_gaps = true }, "R-SAVE3")
+  local with_gaps = discover_save_run(false, { grid = "8x4", name = "zincit", save = "zincit", with_gaps = true }, "R-SAVE3")
   check("save: --with-gaps saves the desk without it, the gap named",
     with_gaps and with_gaps.status == "ok" and with_gaps.verdict == "save with gaps" and #(with_gaps.gaps or {}) == 1,
     with_gaps and tostring(with_gaps.verdict))

@@ -48,7 +48,7 @@ One YAML file per desk, at `${XDG_CONFIG_HOME:-$HOME/.config}/arngz/desks/<desk>
 ### A desk
 
 ```yaml
-desk: zeop1
+desk: zinc1
 grid: 12x8
 displays:
   - name: left
@@ -260,7 +260,7 @@ A setting that was never changed takes macOS's default, and the line says so. `d
 | `--help`, `-h`        |            | print this help                                                                            |
 | `--version`           |            | print arngz's version                                                                      |
 
-An option that takes a value also takes it after `=`: `--map=left=<uuid>`, `--grid=12x8`, `--save=zeop1`. `--map` may be given once per desk display.
+An option that takes a value also takes it after `=`: `--map=left=<uuid>`, `--grid=12x8`, `--save=zinc1`. `--map` may be given once per desk display.
 
 ---
 
@@ -271,15 +271,15 @@ arngz init                    # create the catalogue, and say what Hammerspoon n
 arngz init --yes              # and provide it
 arngz doctor                  # every precondition, each with its state
 arngz discover > desk.yaml    # the arrangement on screen now, as a desk
-arngz discover --grid 12x8 --save zeop1   # record it in the catalogue
-arngz discover --save zeop1 --force       # and replace it later
+arngz discover --grid 12x8 --save zinc1   # record it in the catalogue
+arngz discover --save zinc1 --force       # and replace it later
 arngz list                    # what desks there are
-arngz show zeop1              # one desk, validated
-arngz diff zeop1              # what apply would change, changing nothing
-arngz apply zeop1 --dry-run   # the same plan, from apply
-arngz zeop1                   # arrange the windows; hands off the mouse
-arngz apply zeop1 --no-create # only on spaces that exist; extra empty ones still go
-arngz apply zeop1 --map left=37D8832A-2D66-02CA-B9F7-8F30A301B230   # bind a display
+arngz show zinc1              # one desk, validated
+arngz diff zinc1              # what apply would change, changing nothing
+arngz apply zinc1 --dry-run   # the same plan, from apply
+arngz zinc1                   # arrange the windows; hands off the mouse
+arngz apply zinc1 --no-create # only on spaces that exist; extra empty ones still go
+arngz apply zinc1 --map left=37D8832A-2D66-02CA-B9F7-8F30A301B230   # bind a display
 arngz delete old              # remove a desk
 arngz current                 # the desk applied or saved last
 ```

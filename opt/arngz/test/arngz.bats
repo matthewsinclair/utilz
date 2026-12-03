@@ -53,7 +53,7 @@ catalogue() {
   export XDG_STATE_HOME="$BATS_TEST_TMPDIR/state"
   CAT="$XDG_CONFIG_HOME/arngz/desks"
   mkdir -p "$CAT"
-  cp "$FIXTURES/desks/zeop1.yaml" "$CAT/zeop1.yaml"
+  cp "$FIXTURES/desks/zinc1.yaml" "$CAT/zinc1.yaml"
 }
 
 # A minimal valid desk, written to the catalogue under NAME. Each validator
@@ -223,8 +223,8 @@ doctor_with_app() {
     echo "no line for base: $output" >&2
     return 1
   }
-  echo "$output" | grep -Eq '^zeop1 +2 displays +4 apps$' || {
-    echo "no line for zeop1: $output" >&2
+  echo "$output" | grep -Eq '^zinc1 +2 displays +4 apps$' || {
+    echo "no line for zinc1: $output" >&2
     return 1
   }
 }
@@ -243,7 +243,7 @@ doctor_with_app() {
   edit_desk broken "grid: 12x8" "grid: twelve"
   run_arngz list
   assert_exit_code 1
-  assert_output_contains "zeop1"
+  assert_output_contains "zinc1"
   echo "$output" | grep -Eq '^broken +invalid' || {
     echo "broken was not named as invalid: $output" >&2
     return 1
@@ -252,9 +252,9 @@ doctor_with_app() {
 
 @test "AT-02.2: show prints the desk exactly as it is stored" {
   catalogue
-  run_arngz show zeop1
+  run_arngz show zinc1
   assert_success
-  [ "$output" = "$(cat "$FIXTURES/desks/zeop1.yaml")" ]
+  [ "$output" = "$(cat "$FIXTURES/desks/zinc1.yaml")" ]
 }
 
 @test "AT-02.2: delete removes one desk by name and names the file" {
@@ -264,7 +264,7 @@ doctor_with_app() {
   assert_success
   assert_output_contains "$CAT/base.yaml"
   [ ! -e "$CAT/base.yaml" ]
-  [ -f "$CAT/zeop1.yaml" ]
+  [ -f "$CAT/zinc1.yaml" ]
 }
 
 @test "AT-02.2: a desk that does not exist is refused by name, exit 2, by show, delete and apply" {
@@ -284,8 +284,8 @@ doctor_with_app() {
 
 @test "AT-02.3: the design's example desk validates unchanged" {
   catalogue
-  cmp -s "$FIXTURES/desks/zeop1.yaml" "$CAT/zeop1.yaml"
-  run_arngz show zeop1
+  cmp -s "$FIXTURES/desks/zinc1.yaml" "$CAT/zinc1.yaml"
+  run_arngz show zinc1
   assert_success
 }
 
@@ -774,32 +774,32 @@ engine_response() {
 
 @test "AT-04.3: discover --save writes the desk into the catalogue, validated" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs ok "$response"
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_success
-  assert_output_contains "saved $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
-  run_arngz show zeop2
+  assert_output_contains "saved $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
+  run_arngz show zinc2
   assert_success
-  assert_output_contains "desk: zeop2"
+  assert_output_contains "desk: zinc2"
 }
 
 @test "AT-04.3: discover --save refuses an existing desk without --force, naming the file, before asking the engine" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs ok "$response"
   mkdir -p "$XDG_CONFIG_HOME/arngz/desks"
-  echo "desk: keep me" >"$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
-  run_arngz discover --save zeop2
+  echo "desk: keep me" >"$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
+  run_arngz discover --save zinc2
   assert_exit_code 2
-  assert_output_contains "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  assert_output_contains "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
   assert_output_contains "--force"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
-  grep -qx "desk: keep me" "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  grep -qx "desk: keep me" "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
 
-  run_arngz discover --save zeop2 --force
+  run_arngz discover --save zinc2 --force
   assert_success
-  run_arngz show zeop2
+  run_arngz show zinc2
   assert_success
 }
 
@@ -815,14 +815,14 @@ engine_response() {
 @test "I19d4fa6: a refused save names each gap, exits 2, and leaves the desk file byte for byte, though --force" {
   fake_hs ok "$FIXTURES/responses/discover-refused.json"
   mkdir -p "$XDG_CONFIG_HOME/arngz/desks"
-  echo "desk: keep me" >"$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
-  cp "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" "$BATS_TEST_TMPDIR/before.yaml"
-  run_arngz discover --save zeop2 --force
+  echo "desk: keep me" >"$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
+  cp "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" "$BATS_TEST_TMPDIR/before.yaml"
+  run_arngz discover --save zinc2 --force
   assert_exit_code 2
   assert_output_contains "not recorded: Console on desktop 3 on main:"
   assert_output_contains "arngz: the engine refused discover: 1 window could not be named"
   assert_output_contains "--with-gaps"
-  cmp -s "$BATS_TEST_TMPDIR/before.yaml" "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" ||
+  cmp -s "$BATS_TEST_TMPDIR/before.yaml" "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" ||
     fail "the refused save changed the desk file"
   run yq -r '.options.force' "$FAKE_HS_LOG/request.json"
   assert_output "true"
@@ -830,14 +830,14 @@ engine_response() {
 
 @test "I19d4fa6: --save --with-gaps saves the desk, names each gap, and exits 1; --with-gaps alone is refused" {
   local response
-  response="$(engine_response discover discover_world "" "zeop3")"
+  response="$(engine_response discover discover_world "" "zinc3")"
   yq -o json '.gaps = ["not recorded: Console on desktop 3 on main: arngz showed that desktop, and Accessibility still could not name its window"] | .verdict = "save with gaps"' \
     "$response" >"$BATS_TEST_TMPDIR/with-gaps.json"
   fake_hs ok "$BATS_TEST_TMPDIR/with-gaps.json"
-  run_arngz discover --save zeop3 --with-gaps
+  run_arngz discover --save zinc3 --with-gaps
   assert_exit_code 1
   assert_output_contains "not recorded: Console on desktop 3 on main:"
-  [ -s "$XDG_CONFIG_HOME/arngz/desks/zeop3.yaml" ] || fail "nothing saved"
+  [ -s "$XDG_CONFIG_HOME/arngz/desks/zinc3.yaml" ] || fail "nothing saved"
   run yq -r '.options.with_gaps' "$FAKE_HS_LOG/request.json"
   assert_output "true"
   run_arngz discover --with-gaps
@@ -864,13 +864,13 @@ engine_response() {
   response="$(engine_response plan off_cell_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_exit_code 1
   assert_output_contains "place window 102 at 600,25 600x800 (displays[0].spaces[0].apps[1]):"
   run yq -r '.verb' "$FAKE_HS_LOG/request.json"
   assert_output "plan"
   run yq -r '.desk.desk' "$FAKE_HS_LOG/request.json"
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 @test "AT-04.4: diff exits 0 and says so when apply would change nothing" {
@@ -878,7 +878,7 @@ engine_response() {
   response="$(engine_response plan base_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   assert_output_contains "no change: this machine already matches the desk"
 }
@@ -888,7 +888,7 @@ engine_response() {
   response="$(engine_response plan unseen_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   assert_output_contains "unseen com.apple.Safari (displays[0].spaces[0].apps[1]): com.apple.Safari is running and no standard window of it"
 }
@@ -898,7 +898,7 @@ engine_response() {
   response="$(engine_response plan unseen_unread_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_exit_code 1
   assert_output_contains "unseen com.apple.Safari (displays[0].spaces[0].apps[1]):"
   assert_output_contains "Hammerspoon's window filter failed (no filter), so windows on desktops not shown could not be named"
@@ -909,7 +909,7 @@ engine_response() {
   printf '%s\n' '{"status":"ok","verb":"plan","ops":[],"report":["no change: this machine already matches the desk"]}' >"$response"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_exit_code 2
   assert_output_contains "the engine's plan carries exit 'null', not 0 or 1 (kept at "
 }
@@ -948,7 +948,7 @@ apply_response() {
   local response
   response="$(engine_response plan off_cell_world base_desk)"
   apply_machine ok "$response"
-  run_arngz apply --dry-run zeop1
+  run_arngz apply --dry-run zinc1
   assert_success
   assert_output_contains "place window 102 at 600,25 600x800 (displays[0].spaces[0].apps[1]):"
   run yq -r '.verb' "$FAKE_HS_LOG/request.json"
@@ -960,7 +960,7 @@ apply_response() {
   response="$(engine_response plan base_world base_desk)"
   apply_machine ok "$response"
   pref com.apple.dock mru-spaces 1
-  run_arngz apply --dry-run zeop1
+  run_arngz apply --dry-run zinc1
   assert_success
   assert_output_contains "no change"
 }
@@ -969,11 +969,11 @@ apply_response() {
   local response
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains "com.apple.mail (displays[0].spaces[0].apps[0]): placed"
   run yq -r '.verb + " " + .desk.desk' "$FAKE_HS_LOG/request.json"
-  assert_output "apply zeop1"
+  assert_output "apply zinc1"
 }
 
 # AT-35219619.2 (ST6d8eed9 acceptance.md) cites this arm.
@@ -981,7 +981,7 @@ apply_response() {
   local response
   response="$(apply_response not_running_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains "com.apple.Safari (displays[0].spaces[0].apps[1]): not running: com.apple.Safari is not running, and apply does not launch apps"
   assert_output_contains "com.apple.mail (displays[0].spaces[0].apps[0]): placed"
@@ -1097,7 +1097,7 @@ ask_option() {
   answer_mode 4 exit-69
   answer 5 "$FRESH_STATE"
   cp "$response" "$FAKE_HS_SEQUENCE/6.json"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   # The second answer is the command's, and one line before it says why.
   assert_output_contains "$FILTER_WORDS, so arngz reloaded Hammerspoon's config and ran apply again"
@@ -1133,7 +1133,7 @@ ask_option() {
   answer 2 "$RELOADING"
   answer 3 "$FRESH_STATE"
   cp "$second" "$FAKE_HS_SEQUENCE/4.json"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains "$FILTER_WORDS, so arngz reloaded Hammerspoon's config and ran apply again"
   assert_output_contains "com.apple.Safari (displays[0].spaces[0].apps[1]): placed"
@@ -1144,7 +1144,7 @@ ask_option() {
   # The first apply ran, so its desk is the current one.
   run --separate-stderr "$UTILZ_BIN_DIR/arngz" current
   assert_success
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 # AT-a45b3aeb.4 (ST6d8eed9 acceptance.md) cites this arm, with log_test.lua's
@@ -1155,7 +1155,7 @@ ask_option() {
   answer 1 "$(reload_refusal apply)"
   answer 2 "$(engine_refusal reload "an apply is running (asked for at 2026-11-25T10:00:00Z)" \
     "another arngz run is live; run it again when it has finished")"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "the engine refused apply: $FILTER_WORDS"
   assert_output_contains "Hammerspoon's config was not reloaded: the engine refused reload: an apply is running"
@@ -1172,7 +1172,7 @@ ask_option() {
   answer 1 "$(reload_refusal apply)"
   answer 2 "$RELOADING"
   answer_mode rest exit-69
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "after the reload of its config, Hammerspoon did not answer within $ARNGZ_RELOAD_TIMEOUT s"
   assert_output_contains "fix: open Hammerspoon and read its console"
@@ -1187,7 +1187,7 @@ ask_option() {
 @test "ST6d8eed9: a bad ARNGZ_RELOAD_TIMEOUT is refused before anything is sent, exit 2" {
   apply_machine scheduled "$(apply_response placed_results)"
   export ARNGZ_RELOAD_TIMEOUT=soon
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "ARNGZ_RELOAD_TIMEOUT = 'soon'"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
@@ -1225,12 +1225,12 @@ ask_option() {
   apply_machine ok "$response"
   # A red then waits for a fresh config that never comes: a second, not 30.
   export ARNGZ_RELOAD_TIMEOUT=1
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   [ "$(ask_option 1 may_reload)" = null ] || fail "diff let the engine ask for a reload"
   [ ! -e "$FAKE_HS_LOG/request.2.json" ] || fail "diff asked the engine again: $(ask_verb 2)"
   rm -f "$FAKE_HS_LOG"/request.* "$FAKE_HS_LOG/asks"
-  run_arngz apply --dry-run zeop1
+  run_arngz apply --dry-run zinc1
   assert_success
   [ "$(ask_option 1 may_reload)" = null ] || fail "apply --dry-run let the engine ask for a reload"
   [ ! -e "$FAKE_HS_LOG/request.2.json" ] || fail "apply --dry-run asked the engine again: $(ask_verb 2)"
@@ -1240,7 +1240,7 @@ ask_option() {
   local response
   response="$(apply_response unseen_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains "com.apple.Safari (displays[0].spaces[0].apps[1]): unseen: com.apple.Safari is running and no standard window of it"
   assert_output_contains "com.apple.mail (displays[0].spaces[0].apps[0]): placed"
@@ -1259,7 +1259,7 @@ ask_option() {
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
   export FAKE_HS_DELAY=6 ARNGZ_HS_TIMEOUT=4 ARNGZ_APPLY_TIMEOUT=20
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains ": placed"
 }
@@ -1269,7 +1269,7 @@ ask_option() {
   response="$(apply_response placed_results)"
   apply_machine scheduled-never "$response"
   export ARNGZ_APPLY_TIMEOUT=1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "has not answered within 1s; it may still be running"
   assert_output_contains "ARNGZ_APPLY_TIMEOUT"
@@ -1279,7 +1279,7 @@ ask_option() {
 @test "AT-05.3: a bad ARNGZ_APPLY_TIMEOUT is refused before anything is sent, exit 2" {
   apply_machine scheduled "$FIXTURES/responses/observe.json"
   export ARNGZ_APPLY_TIMEOUT=soon
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "ARNGZ_APPLY_TIMEOUT = 'soon'"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
@@ -1290,7 +1290,7 @@ ask_option() {
   response="$(engine_response plan base_world base_desk)"
   apply_machine ok "$response"
   export ARNGZ_APPLY_TIMEOUT=soon
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
 }
 
@@ -1298,7 +1298,7 @@ ask_option() {
   local response="$BATS_TEST_TMPDIR/noexit.json"
   printf '%s\n' '{"status":"ok","verb":"apply","report":["a line"]}' >"$response"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "apply ran, and its exit code reads 'null'"
   assert_output_contains "response is kept at"
@@ -1308,7 +1308,7 @@ ask_option() {
   local response="$BATS_TEST_TMPDIR/refused.json"
   printf '%s\n' '{"status":"error","kind":"refused","verb":"apply","error":"FIXTURE-REFUSAL displays[0] (left) matches no screen"}' >"$response"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "the engine refused apply: FIXTURE-REFUSAL displays[0] (left) matches no screen"
   refute_output_contains "engine failing"
@@ -1318,7 +1318,7 @@ ask_option() {
   local response="$BATS_TEST_TMPDIR/running.json"
   printf '%s\n' '{"status":"error","kind":"refused","verb":"apply","error":"an apply is already running (asked for at 2026-10-16T13:00:00Z)","fix":"wait for it to finish; if none is running, reload Hammerspoon'"'"'s config (hs.reload() in its console)"}' >"$response"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "the engine refused apply: an apply is already running (asked for at 2026-10-16T13:00:00Z)"
   assert_output_contains "hs.reload() in its console"
@@ -1328,7 +1328,7 @@ ask_option() {
   local response="$BATS_TEST_TMPDIR/failed.json"
   printf '%s\n' '{"status":"error","kind":"lua_error","verb":"apply","error":"FIXTURE attempt to index a nil value"}' >"$response"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "the engine failed on apply: FIXTURE attempt to index a nil value"
   assert_output_contains "its response is kept at"
@@ -1339,7 +1339,7 @@ ask_option() {
   local response="$BATS_TEST_TMPDIR/failed.json"
   printf '%s\n' '{"status":"error","kind":"lua_error","verb":"plan","error":"FIXTURE attempt to index a nil value"}' >"$response"
   apply_machine ok "$response"
-  run_arngz apply --dry-run zeop1
+  run_arngz apply --dry-run zinc1
   assert_exit_code 2
   assert_output_contains "the engine failed on plan"
 }
@@ -1347,7 +1347,7 @@ ask_option() {
 @test "AT-05.3: an hs that hangs after apply was sent is waited out, then said as maybe running, exit 1" {
   apply_machine hang "$FIXTURES/responses/observe.json"
   export ARNGZ_HS_TIMEOUT=1 ARNGZ_APPLY_TIMEOUT=1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "has not answered within 1s; it may still be running"
 }
@@ -1356,7 +1356,7 @@ ask_option() {
   apply_machine none "$FIXTURES/responses/observe.json"
   export ARNGZ_APPLY_TIMEOUT=30
   local t0=$SECONDS
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "wrote no response"
   [ $((SECONDS - t0)) -lt 10 ]
@@ -1365,14 +1365,14 @@ ask_option() {
 @test "AT-05.3: an hs that gave up with receive timeout may have delivered apply: waited out, exit 1" {
   apply_machine receive-timeout "$FIXTURES/responses/observe.json"
   export ARNGZ_APPLY_TIMEOUT=1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   assert_output_contains "may still be running"
 }
 
 @test "AT-05.3: an apply Hammerspoon never received is a refusal, exit 2" {
   apply_machine exit-69 "$FIXTURES/responses/observe.json"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "exit 69"
 }
@@ -1388,7 +1388,7 @@ ask_option() {
 @test "AT-05.3: a preference that does not hold refuses before the engine is asked, exit 2" {
   apply_machine ok "$FIXTURES/responses/observe.json"
   pref com.apple.dock mru-spaces 1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "auto-rearrange is on"
   assert_output_contains "fix:"
@@ -1399,7 +1399,7 @@ ask_option() {
   local response
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
-  run_arngz apply --no-create --map left=AAAA-1 --map=right=BBBB-2 zeop1
+  run_arngz apply --no-create --map left=AAAA-1 --map=right=BBBB-2 zinc1
   assert_success
   # apply's first try lets the engine ask for a reload (ST6d8eed9 WP a45b3aeb).
   run yq -o json -I0 '.options' "$FAKE_HS_LOG/request.json"
@@ -1410,7 +1410,7 @@ ask_option() {
   local response
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   # apply's first try lets the engine ask for a reload (ST6d8eed9 WP a45b3aeb).
   run yq -o json -I0 '.options' "$FAKE_HS_LOG/request.json"
   assert_output '{"no_create":false,"map":{},"may_reload":true}'
@@ -1419,7 +1419,7 @@ ask_option() {
 # AT-35219619.3 (ST6d8eed9 acceptance.md) cites this arm too.
 @test "ST6d8eed9: --no-launch is refused as an unknown option, before anything is asked (AC-35219619.3)" {
   apply_machine ok "$FIXTURES/responses/observe.json"
-  run_arngz apply --no-launch zeop1
+  run_arngz apply --no-launch zinc1
   assert_exit_code 2
   assert_output_contains "unknown option for apply: '--no-launch'"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
@@ -1427,10 +1427,10 @@ ask_option() {
 
 @test "AT-05.3: a --map not of the form name=uuid, or given twice for one name, is refused before asking" {
   apply_machine ok "$FIXTURES/responses/observe.json"
-  run_arngz apply --map left zeop1
+  run_arngz apply --map left zinc1
   assert_exit_code 2
   assert_output_contains "it takes <name>=<uuid>"
-  run_arngz apply --map left=A --map left=B zeop1
+  run_arngz apply --map left=A --map left=B zinc1
   assert_exit_code 2
   assert_output_contains "--map left is given twice"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
@@ -1438,7 +1438,7 @@ ask_option() {
 
 @test "AT-05.6: --bind is refused as the unknown option it is, exit 2, and nothing is asked" {
   apply_machine ok "$FIXTURES/responses/observe.json"
-  run_arngz apply --bind zeop1
+  run_arngz apply --bind zinc1
   assert_exit_code 2
   assert_output_contains "unknown option for apply: '--bind'"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
@@ -1448,10 +1448,10 @@ ask_option() {
   local response
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
-  run_arngz zeop1
+  run_arngz zinc1
   assert_success
   run yq -r '.verb + " " + .desk.desk' "$FAKE_HS_LOG/request.json"
-  assert_output "apply zeop1"
+  assert_output "apply zinc1"
 }
 
 @test "AT-05.7: a desk named like a verb can be neither saved nor applied" {
@@ -2348,14 +2348,14 @@ current_record() {
   local response
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   # The record is written beside itself and moved over, leaving nothing else
   # but the run log, which the apply also wrote (ST589246c).
   [ "$(ls -A "$XDG_STATE_HOME/arngz")" = "$(printf 'arngz.log\ncurrent')" ]
   run --separate-stderr "$UTILZ_BIN_DIR/arngz" current
   assert_success
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 @test "0070: an apply the engine took and never answered, exit 1, records its desk" {
@@ -2363,40 +2363,40 @@ current_record() {
   response="$(apply_response placed_results)"
   apply_machine scheduled-never "$response"
   export ARNGZ_APPLY_TIMEOUT=1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
-  [ "$(cat "$(current_record)")" = "zeop1" ]
+  [ "$(cat "$(current_record)")" = "zinc1" ]
 }
 
 @test "0070: an apply that ran with an entry not placed, exit 1, records its desk all the same" {
   local response
   response="$(apply_response gone_results)"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
-  [ "$(cat "$(current_record)")" = "zeop1" ]
+  [ "$(cat "$(current_record)")" = "zinc1" ]
 }
 
 @test "0070: an apply whose engine failed after taking it, exit 1, records its desk too" {
   local response="$BATS_TEST_TMPDIR/failed.json"
   printf '%s\n' '{"status":"error","kind":"lua_error","verb":"apply","error":"FIXTURE attempt to index a nil value"}' >"$response"
   apply_machine scheduled "$response"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
-  [ "$(cat "$(current_record)")" = "zeop1" ]
+  [ "$(cat "$(current_record)")" = "zinc1" ]
 }
 
 @test "0070: a dry run, and an apply refused before anything changed, leave the record as it was" {
   local response
   response="$(engine_response plan off_cell_world base_desk)"
   apply_machine ok "$response"
-  run_arngz apply --dry-run zeop1
+  run_arngz apply --dry-run zinc1
   assert_success
   [ ! -e "$(current_record)" ]
   mkdir -p "$XDG_STATE_HOME/arngz"
   printf 'earlier\n' >"$(current_record)"
   hs_on_path exit-69 "$FIXTURES/responses/observe.json"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   run_arngz apply nosuchdesk
   assert_exit_code 2
@@ -2404,7 +2404,7 @@ current_record() {
   local refused="$BATS_TEST_TMPDIR/running.json"
   printf '%s\n' '{"status":"error","kind":"refused","verb":"apply","error":"an apply is already running (asked for at 2026-10-16T13:00:00Z)","fix":"wait for it to finish"}' >"$refused"
   hs_on_path scheduled "$refused"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "the engine refused apply"
   [ "$(cat "$(current_record)")" = "earlier" ]
@@ -2412,27 +2412,27 @@ current_record() {
 
 @test "0070: discover --save records the desk it saved; a discover that only prints records nothing" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs ok "$response"
   run_arngz discover
   assert_success
   [ ! -e "$(current_record)" ]
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_success
   run --separate-stderr "$UTILZ_BIN_DIR/arngz" current
   assert_success
-  assert_output "zeop2"
+  assert_output "zinc2"
 }
 
 @test "0070: a delete of the current desk clears the record, and a delete of another desk keeps it" {
   catalogue
   minimal_desk other
   mkdir -p "$XDG_STATE_HOME/arngz"
-  printf 'zeop1\n' >"$(current_record)"
+  printf 'zinc1\n' >"$(current_record)"
   run_arngz delete other
   assert_success
-  [ "$(cat "$(current_record)")" = "zeop1" ]
-  run_arngz delete zeop1
+  [ "$(cat "$(current_record)")" = "zinc1" ]
+  run_arngz delete zinc1
   assert_success
   [ ! -e "$(current_record)" ]
 }
@@ -2451,13 +2451,13 @@ current_record() {
   fake_hs ok
   catalogue
   mkdir -p "$XDG_STATE_HOME/arngz"
-  printf 'zeop1\n' >"$(current_record)"
-  run_arngz current zeop1
+  printf 'zinc1\n' >"$(current_record)"
+  run_arngz current zinc1
   assert_exit_code 2
-  assert_output_contains "current takes no arguments: 'zeop1'"
+  assert_output_contains "current takes no arguments: 'zinc1'"
   run_arngz current
   assert_success
-  assert_output "zeop1"
+  assert_output "zinc1"
   [ ! -e "$FAKE_HS_LOG/request.json" ]
 }
 
@@ -2467,9 +2467,9 @@ current_record() {
   apply_machine scheduled "$response"
   export XDG_STATE_HOME="$BATS_TEST_TMPDIR/state-is-a-file"
   : >"$XDG_STATE_HOME"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
-  assert_output_contains "could not record 'zeop1' as the current desk in $XDG_STATE_HOME/arngz/current: "
+  assert_output_contains "could not record 'zinc1' as the current desk in $XDG_STATE_HOME/arngz/current: "
   refute_output_contains "no reason given"
 }
 
@@ -2478,16 +2478,16 @@ current_record() {
   response="$(apply_response placed_results)"
   apply_machine scheduled "$response"
   mkdir -p "$(current_record)"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
-  assert_output_contains "could not record 'zeop1' as the current desk: $(current_record) is a directory"
+  assert_output_contains "could not record 'zinc1' as the current desk: $(current_record) is a directory"
   [ -z "$(ls -A "$(current_record)")" ]
 }
 
 @test "0070: a record that cannot be read is said by name, never taken for no record at all" {
   catalogue
   mkdir -p "$XDG_STATE_HOME/arngz"
-  printf 'zeop1\n' >"$(current_record)"
+  printf 'zinc1\n' >"$(current_record)"
   chmod 000 "$(current_record)"
   run --separate-stderr "$UTILZ_BIN_DIR/arngz" current
   chmod 644 "$(current_record)"
@@ -2499,7 +2499,7 @@ current_record() {
 @test "0070: a record that is not a desk name is no current desk, though its path reaches a desk's file" {
   catalogue
   mkdir -p "$XDG_STATE_HOME/arngz"
-  printf '../desks/zeop1\n' >"$(current_record)"
+  printf '../desks/zinc1\n' >"$(current_record)"
   run --separate-stderr "$UTILZ_BIN_DIR/arngz" current
   assert_exit_code 1
   [ -z "$output" ]
@@ -2510,10 +2510,10 @@ current_record() {
   catalogue
   stub_failing yq '*Hammerspoon*'
   mkdir -p "$XDG_STATE_HOME/arngz"
-  printf 'zeop1\n' >"$(current_record)"
+  printf 'zinc1\n' >"$(current_record)"
   run_arngz current
   assert_success
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 # ============================================================================
@@ -2556,10 +2556,10 @@ record_engine_tools() {
   # is checked against ARNGZ_ENGINE_VERBS below: a verb added to the gate's
   # list and not to this table fails here rather than going unexercised, which
   # is how ST0032/04's two verbs would have shipped refusing as "arngz apply".
-  for args in "apply zeop1" "zeop1" "diff zeop1" "discover" "which" "auto" "init --yes"; do
+  for args in "apply zinc1" "zinc1" "diff zinc1" "discover" "which" "auto" "init --yes"; do
     verb="arngz $args"
-    verb="${verb% zeop1}"
-    if [[ "$args" == zeop1 ]]; then
+    verb="${verb% zinc1}"
+    if [[ "$args" == zinc1 ]]; then
       verb="arngz apply"
     fi
     # shellcheck disable=SC2086 # each case is a verb and its words
@@ -2620,14 +2620,14 @@ record_engine_tools() {
   stub_platform Linux
   run_arngz list
   assert_success
-  assert_output_contains "zeop1"
-  run_arngz show zeop1
+  assert_output_contains "zinc1"
+  run_arngz show zinc1
   assert_success
-  assert_output_contains "desk: zeop1"
+  assert_output_contains "desk: zinc1"
   run_arngz current
   assert_exit_code 1
   refute_output_contains "not available on"
-  run_arngz delete zeop1
+  run_arngz delete zinc1
   assert_success
   assert_output_contains "deleted"
 }
@@ -2658,7 +2658,7 @@ which_apply_fixture() {
   which_fixture which-one.json
   run_arngz which
   assert_success
-  assert_output_contains "zeop1"
+  assert_output_contains "zinc1"
 }
 
 @test "ST0032/04: which asks the engine for which, carrying every desk in the catalogue and no desk argument" {
@@ -2669,9 +2669,9 @@ which_apply_fixture() {
   # The desks travel in the options, because the catalogue's layout is the
   # CLI's to know and the engine is handed data.
   run yq -r '.options.desks[0].name' "$FAKE_HS_LOG/request.json"
-  assert_output "zeop1"
+  assert_output "zinc1"
   run yq -r '.options.desks[0].desk.desk' "$FAKE_HS_LOG/request.json"
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 # AT-04.6 (ST0032)
@@ -2692,7 +2692,7 @@ which_apply_fixture() {
 
 @test "ST0032/04: which takes no arguments" {
   which_fixture which-one.json
-  run_arngz which zeop1
+  run_arngz which zinc1
   assert_exit_code 2
   assert_output_contains "which takes no arguments"
 }
@@ -2719,13 +2719,13 @@ which_apply_fixture() {
   run yq -r '.verb' "$FAKE_HS_LOG/request.json"
   assert_output "apply"
   run yq -r '.desk.desk' "$FAKE_HS_LOG/request.json"
-  assert_output "zeop1"
+  assert_output "zinc1"
 }
 
 @test "ST0032/04: auto falls back to --default when no desk fits, and says that it did" {
   which_apply_fixture which-none.json
-  run_arngz auto --default zeop1
-  assert_output_contains "no desk fits the screens present: falling back to 'zeop1'"
+  run_arngz auto --default zinc1
+  assert_output_contains "no desk fits the screens present: falling back to 'zinc1'"
   run yq -r '.verb' "$FAKE_HS_LOG/request.json"
   assert_output "apply"
 }
@@ -2796,7 +2796,7 @@ own_sizes_at() {
   file="$(own_sizes_at)"
   mkdir -p "${file%/*}"
   printf '[{"bundle":"com.apple.safari","want":{"w":600,"h":800},"size":{"w":375,"h":667}}]\n' >"$file"
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   assert_output_contains "no change: this machine already matches the desk"
   assert_output_contains "window 102 in place at the app's own size, 375x667"
@@ -2813,7 +2813,7 @@ own_sizes_at() {
   response="$(engine_response plan base_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   refute_output_contains "sizes apps hold"
   run yq -r '.options | has("own_sizes")' "$FAKE_HS_LOG/request.json"
@@ -2829,7 +2829,7 @@ own_sizes_at() {
   file="$(own_sizes_at)"
   mkdir -p "${file%/*}"
   printf '{"bundle":"com.apple.safari"}\n' >"$file"
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_success
   said="$(printf '%s\n' "$output" | grep -c "is not a list" || true)"
   [ "$said" = 1 ] || fail "the unreadable record was said $said times, not once: $output"
@@ -2843,7 +2843,7 @@ own_sizes_at() {
   response="$(engine_response apply own_size_results base_desk "")"
   apply_machine scheduled "$response"
   file="$(own_sizes_at)"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_output_contains "com.apple.Safari (displays[0].spaces[0].apps[1]): placed (in place at the app's own size, 375x667)"
   [ -f "$file" ] || fail "apply wrote no record at $file"
@@ -2861,7 +2861,7 @@ own_sizes_at() {
   file="$(own_sizes_at)"
   mkdir -p "${file%/*}"
   printf '[{"bundle":"com.apple.safari","want":{"w":600,"h":800},"size":{"w":375,"h":667}}]\n' >"$file"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   run yq -r 'length' "$file"
   assert_output "0"
@@ -2877,7 +2877,7 @@ own_sizes_at() {
   # Spaced as no writer here spaces it, so a rewrite of the same list shows.
   printf '[ ]\n' >"$file"
   before="$(shasum -a 256 "$file")"
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   [ "$(shasum -a 256 "$file")" = "$before" ] || fail "apply rewrote a record that had not changed"
 }
@@ -2942,7 +2942,7 @@ log_events() {
   assert_exit_code 1
   run_arngz list
   assert_success
-  assert_output_contains "zeop1"
+  assert_output_contains "zinc1"
   [ ! -e "$(run_log)" ] || fail "a read-only verb wrote the run log: $(cat "$(run_log)")"
 }
 
@@ -3044,13 +3044,13 @@ log_events() {
   assert_exit_code 1
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.json"
   assert_output "{}"
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs ok "$response"
   run_arngz discover
   assert_success
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.json"
   assert_output "null"
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_success
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.json"
   assert_output "{}"
@@ -3059,13 +3059,13 @@ log_events() {
 # AT-93ea7f8a.5
 @test "AT-93ea7f8a.5: told the displays have not settled, the CLI sleeps what the engine names, then asks again with the wait's start" {
   local response first
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs unsettled-once "$response"
   export FAKE_HS_WAIT=0.1 FAKE_HS_BEGAN=1795000000.125
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_success
   assert_output_contains "waiting $FAKE_HS_WAIT s for them to settle"
-  assert_output_contains "saved $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  assert_output_contains "saved $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.1.json"
   assert_output "{}"
   run yq -r '.options.quiet.began' "$FAKE_HS_LOG/request.json"
@@ -3085,15 +3085,15 @@ log_events() {
   W="$why" F="$fix" yq -n -o json '{"status": "error", "kind": "refused", "error": strenv(W), "fix": strenv(F)}' >"$refused"
   catalogue
   fake_hs ok "$refused"
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_exit_code 2
   assert_output_contains "$why"
   assert_output_contains "$fix"
   # The refusal came to the ask that waits for the displays to settle.
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.json"
   assert_output "{}"
-  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
-  run_arngz auto --default zeop1
+  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
+  run_arngz auto --default zinc1
   assert_exit_code 2
   assert_output_contains "$why"
   run yq -r '.verb' "$FAKE_HS_LOG/request.json"
@@ -3103,39 +3103,39 @@ log_events() {
 # AT-93ea7f8a.5
 @test "AT-93ea7f8a.5: an engine's wait that is not a time is refused, exit 2, after one ask and writing nothing" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs unsettled-once "$response"
   export FAKE_HS_WAIT=soon FAKE_HS_BEGAN=1795000000.125
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_exit_code 2
   assert_output_contains "the engine asked discover to wait '$FAKE_HS_WAIT' s from '$FAKE_HS_BEGAN', which are not times"
-  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
   [ ! -e "$FAKE_HS_LOG/request.2.json" ] || fail "the engine was asked again after a wait that is not a time"
 }
 
 # AT-93ea7f8a.5
 @test "AT-93ea7f8a.5: an engine's wait whose start is not a time is refused, exit 2, after one ask and writing nothing" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs unsettled-once "$response"
   export FAKE_HS_WAIT=0.1 FAKE_HS_BEGAN=later
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_exit_code 2
   assert_output_contains "the engine asked discover to wait '$FAKE_HS_WAIT' s from '$FAKE_HS_BEGAN', which are not times"
-  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
   [ ! -e "$FAKE_HS_LOG/request.2.json" ] || fail "the engine was asked again after a start that is not a time"
 }
 
 # AT-93ea7f8a.5
 @test "AT-93ea7f8a.5: an engine's wait whose start moves is refused, exit 2, after two asks and writing nothing" {
   local response
-  response="$(engine_response discover discover_world "" "zeop2")"
+  response="$(engine_response discover discover_world "" "zinc2")"
   fake_hs unsettled-moved "$response"
   export FAKE_HS_WAIT=0.1 FAKE_HS_BEGAN=1795000000.125 FAKE_HS_BEGAN_AGAIN=1795000003.250
-  run_arngz discover --save zeop2
+  run_arngz discover --save zinc2
   assert_exit_code 2
   assert_output_contains "it began at $FAKE_HS_BEGAN, and now at $FAKE_HS_BEGAN_AGAIN"
-  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zeop2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zeop2.yaml"
+  [ ! -e "$XDG_CONFIG_HOME/arngz/desks/zinc2.yaml" ] || fail "a desk was written: $XDG_CONFIG_HOME/arngz/desks/zinc2.yaml"
   [ -e "$FAKE_HS_LOG/request.2.json" ] || fail "the engine was not asked again after the first wait"
   [ ! -e "$FAKE_HS_LOG/request.3.json" ] || fail "the engine was asked a third time after its wait moved"
 }
@@ -3146,7 +3146,7 @@ log_events() {
   response="$(engine_response plan off_cell_world base_desk)"
   fake_hs ok "$response"
   catalogue
-  run_arngz diff zeop1
+  run_arngz diff zinc1
   assert_exit_code 1
   run yq -o json -I0 '.options.quiet' "$FAKE_HS_LOG/request.json"
   assert_output "null"
@@ -3297,7 +3297,7 @@ assert_sounds() {
   apply_machine scheduled "$(apply_response placed_results)"
   sounds_on
   export ARNGZ_HS_TIMEOUT=30
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_marks "$((2 * (ARNGZ_HS_TIMEOUT + ARNGZ_APPLY_TIMEOUT)))" "mark end 0 arngz: done"
   assert_sounds "$(printf '%s\n%s' "$ARNGZ_SOUND_START" "$ARNGZ_SOUND_END")"
@@ -3330,7 +3330,7 @@ assert_sounds() {
   apply_machine scheduled-never "$(apply_response placed_results)"
   sounds_on
   export ARNGZ_HS_TIMEOUT=30 ARNGZ_APPLY_TIMEOUT=1
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   marks_settled
   local last kept
@@ -3355,7 +3355,7 @@ interrupted_apply() {
   local signal="$1" pid deadline
   rm -f "$FAKE_HS_LOG/calls" "$FAKE_HS_LOG/sounds"
   perl -e '$SIG{INT} = "DEFAULT"; exec @ARGV or die "exec $ARGV[0]: $!\n"' \
-    "$UTILZ_BIN_DIR/arngz" apply zeop1 >/dev/null 2>&1 3>&- &
+    "$UTILZ_BIN_DIR/arngz" apply zinc1 >/dev/null 2>&1 3>&- &
   pid=$!
   deadline=$((SECONDS + 10))
   until grep -qx 'run apply' "$FAKE_HS_LOG/calls" 2>/dev/null || [[ $SECONDS -ge $deadline ]]; do
@@ -3409,7 +3409,7 @@ interrupted_apply() {
   for verb in diff "apply --dry-run"; do
     rm -f "$FAKE_HS_LOG/calls"
     # shellcheck disable=SC2086 # the verb and its flag, split on purpose
-    run_arngz $verb zeop1
+    run_arngz $verb zinc1
     [ "$(cat "$FAKE_HS_LOG/calls")" = "run plan" ] || fail "$verb called: $(cat "$FAKE_HS_LOG/calls")"
   done
   [ ! -e "$FAKE_HS_LOG/sounds" ] || fail "a sound played: $(cat "$FAKE_HS_LOG/sounds")"
@@ -3459,7 +3459,7 @@ interrupted_apply() {
   apply_machine ok "$FIXTURES/responses/observe.json"
   pref com.apple.dock mru-spaces 1
   export ARNGZ_HS_TIMEOUT=30
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 2
   assert_output_contains "auto-rearrange is on"
   marks_settled
@@ -3489,7 +3489,7 @@ interrupted_apply() {
   answer 3 "$FRESH_STATE"
   cp "$response" "$FAKE_HS_SEQUENCE/4.json"
   export ARNGZ_HS_TIMEOUT=30
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_success
   assert_marks "$((2 * (ARNGZ_HS_TIMEOUT + ARNGZ_APPLY_TIMEOUT)))" "mark end 0 arngz: done"
   [ "$(sed -n 3p "$FAKE_HS_LOG/calls")" = "run apply" ] || fail "the running mark is not just before the first ask: $(cat "$FAKE_HS_LOG/calls")"
@@ -3509,7 +3509,7 @@ interrupted_apply() {
 
   FAKE_HS_STILL_ANSWER="$(sed -n 's/^M\.MARK_NO_RUN = "\(.*\)"$/\1/p' "$engine")"
   export FAKE_HS_STILL_ANSWER
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   marks_settled '^mark end '
   [ "$(tail -n 1 "$FAKE_HS_LOG/calls")" = "mark end 0 arngz: ended with no answer: see arngz log" ] ||
@@ -3525,7 +3525,7 @@ interrupted_apply() {
   rm -f "$FAKE_HS_LOG/calls" "$FAKE_HS_LOG/sounds"
   FAKE_HS_STILL_ANSWER="$(sed -n 's/^M\.MARK_DRAWN = "\(.*\)"$/\1/p' "$engine")"
   export FAKE_HS_STILL_ANSWER
-  run_arngz apply zeop1
+  run_arngz apply zinc1
   assert_exit_code 1
   marks_settled
   [[ "$(tail -n 1 "$FAKE_HS_LOG/calls")" =~ ^mark\ still\  ]] || fail "the last call is not the still mark: $(cat "$FAKE_HS_LOG/calls")"

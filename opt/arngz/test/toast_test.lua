@@ -54,7 +54,7 @@ local SCREEN = { x = 0, y = 25, w = 1512, h = 919 }
 
 -- One apply as the engine emits it, point by point, with the plan each gave.
 local function apply_start(st, run, desk)
-  return T.on_point(st, "start", { run = run, verb = "apply", desk = desk or "zeopit" }, name_of)
+  return T.on_point(st, "start", { run = run, verb = "apply", desk = desk or "zincit" }, name_of)
 end
 
 local MOVE = { run = "r1", i = 5, n = 12, kind = "move", app = "com.tinyspeck.slackmacgap", display = "left",
@@ -75,7 +75,7 @@ print("AT-eae7633d.2: what each point says")
 -- ============================================================================
 
 do
-  check("cut: a line within the limit is left whole", T.cut("arngz: zeopit") == "arngz: zeopit")
+  check("cut: a line within the limit is left whole", T.cut("arngz: zincit") == "arngz: zincit")
   local long = T.cut(string.rep("x", 200))
   check("cut: a long line is cut to the limit, ending ...", #long == T.MAX_LINE and long:sub(-3) == "...", tostring(#long))
   -- "a" then two-byte characters, so a whole prefix is odd. Cut at two
@@ -102,20 +102,20 @@ do
   local st = fresh()
   local p = apply_start(st, "r1")
   check("start: an apply's toast reads Starting with its desk", p and p.slot == "main"
-    and shown(p.lines) == "arngz: zeopit | Starting: reading the screens and windows", p and shown(p.lines))
+    and shown(p.lines) == "arngz: zincit | Starting: reading the screens and windows", p and shown(p.lines))
   check("observed and planned leave the toast as it is",
     T.on_point(st, "observed", { run = "r1", displays = 3, desktops = 14, windows = 22 }, name_of) == nil
     and T.on_point(st, "planned", { run = "r1", moves = 7 }, name_of) == nil)
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "desktop changes", seconds = 3 }, name_of)
   check("waiting for the desktop changes: names what it waits for and its longest, before any step without Hands off",
-    p and shown(p.lines) == "arngz: zeopit | Running... waiting for macOS to record the desktop changes (up to 3 s)",
+    p and shown(p.lines) == "arngz: zincit | Running... waiting for macOS to record the desktop changes (up to 3 s)",
     p and shown(p.lines))
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "unseen windows", seconds = 1.5 }, name_of)
   check("waiting: unseen windows", p and p.lines[2] == "Running... waiting for windows to show (up to 1.5 s)",
     p and shown(p.lines))
   p = T.on_point(st, "step", MOVE, name_of)
   check("step: a move reads i of n, the app by name, its desktop and display, then Hands off",
-    p and shown(p.lines) == "arngz: zeopit | Running... 5 of 12: moving Slack to desktop 2 on left | " .. T.HANDS_OFF,
+    p and shown(p.lines) == "arngz: zincit | Running... 5 of 12: moving Slack to desktop 2 on left | " .. T.HANDS_OFF,
     p and shown(p.lines))
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "unseen windows", seconds = 1.5 }, name_of)
   check("waiting: after the first step it says Hands off too",
@@ -274,14 +274,14 @@ print("AT-eae7633d.5: a second apply gets its own toast")
 
 do
   local st = fresh()
-  apply_start(st, "r1", "zeopit")
+  apply_start(st, "r1", "zincit")
   T.on_point(st, "step", MOVE, name_of)
   local second = apply_start(st, "r2", "homere")
   check("a second apply's start draws nothing over the running one", second == nil and st.live == "r1")
   local p = T.on_point(st, "finished", { run = "r2", outcome = "refused", exit = 2,
     first = "an apply is already running (asked for at 2026-11-23T05:00:00Z)" }, name_of)
   check("its refusal is a notice of its own, naming the desk still being arranged",
-    p and p.slot == "notice" and shown(p.lines) == "arngz: homere | Refused: zeopit is still being arranged", p and shown(p.lines))
+    p and p.slot == "notice" and shown(p.lines) == "arngz: homere | Refused: zincit is still being arranged", p and shown(p.lines))
   check("and the running apply is still the one shown", st.live == "r1" and st.runs.r1 ~= nil)
   local main = T.layout({ w = 400, h = 60 }, SCREEN)
   local notice = T.layout({ w = 300, h = 20 }, SCREEN, main)
@@ -289,7 +289,7 @@ do
 
   local stale = fresh()
   apply_start(stale, "old", "rhad")
-  apply_start(stale, "new", "zeopit")
+  apply_start(stale, "new", "zincit")
   local q = T.on_point(stale, "step", { run = "new", i = 1, n = 3, kind = "place", app = "Safari" }, name_of)
   check("an apply that steps is running, so it takes the toast from one that stopped unheard",
     q and q.slot == "main" and stale.live == "new" and stale.runs.old == nil, q and q.slot)
@@ -308,11 +308,11 @@ do
   check("done: what it read, and the time taken", p and p.slot == "main"
     and shown(p.lines) == "arngz: Save Desk | Read the screens in 4.2 s: 3 displays, 14 desktops, 22 windows",
     p and shown(p.lines))
-  T.on_point(st, "start", { run = "d2", verb = "discover", desk = "zeopit" }, name_of)
+  T.on_point(st, "start", { run = "d2", verb = "discover", desk = "zincit" }, name_of)
   T.on_point(st, "observed", { run = "d2", displays = 1, desktops = 1, windows = 1 }, name_of)
   p = T.on_point(st, "finished", { run = "d2", outcome = "done", seconds = 1 }, name_of)
   check("done: under the desk's name when its start gives one, in the singular for one",
-    p and shown(p.lines) == "arngz: zeopit | Read the screens in 1.0 s: 1 display, 1 desktop, 1 window", p and shown(p.lines))
+    p and shown(p.lines) == "arngz: zincit | Read the screens in 1.0 s: 1 display, 1 desktop, 1 window", p and shown(p.lines))
   T.on_point(st, "start", { run = "d3", verb = "discover", desk = "" }, name_of)
   p = T.on_point(st, "finished", { run = "d3", outcome = "refused", first = "no display could be read", fix = "run arngz doctor" },
     name_of)
@@ -323,8 +323,8 @@ do
   -- it, so the toast's own "Refused, nothing saved:" is the line's one
   -- "refused" (vc's W3). A wrapped line is read whole again.
   local P = dofile((toast_path:match("^(.*)/") or ".") .. "/plan.lua")
-  local why, fix = P.save_refusal({ { place = 3, display = "main" } }, "zeop2")
-  T.on_point(st, "start", { run = "d5", verb = "discover", desk = "zeop2" }, name_of)
+  local why, fix = P.save_refusal({ { place = 3, display = "main" } }, "zinc2")
+  T.on_point(st, "start", { run = "d5", verb = "discover", desk = "zinc2" }, name_of)
   p = T.on_point(st, "finished", { run = "d5", outcome = "refused", first = why, fix = fix }, name_of)
   local whole = p and shown(p.lines):gsub(" | ", " ") or ""
   local _, refusals = whole:lower():gsub("refused", "")
@@ -390,7 +390,7 @@ do
     local p, s = finish({ outcome = outcome, exit = outcome == "done" and 0 or 1, reload = true, placed = 3, unseen = 1,
       seconds = 4.2, first = "Mail: no window of it could be named", first_outcome = "unseen", fix = "run arngz again" })
     check("finished, " .. outcome .. ", with reload: the reload line alone under the header",
-      p and shown(p.lines) == "arngz: zeopit | " .. reloading, p and shown(p.lines))
+      p and shown(p.lines) == "arngz: zincit | " .. reloading, p and shown(p.lines))
     check("finished, " .. outcome .. ", with reload: the reload verb's points under the same run draw nothing",
       T.on_point(s, "start", { run = "r9", verb = "reload", desk = "" }, name_of) == nil
         and T.on_point(s, "finished", { run = "r9", outcome = "done", exit = 0 }, name_of) == nil)
@@ -406,18 +406,18 @@ do
     p and shown(p.lines) == "arngz: Save Desk | " .. reloading, p and shown(p.lines))
 
   local st = fresh()
-  p = T.on_point(st, "start", { run = "r1", verb = "apply", desk = "zeopit", after_reload_of = "r1" }, name_of)
+  p = T.on_point(st, "start", { run = "r1", verb = "apply", desk = "zincit", after_reload_of = "r1" }, name_of)
   check("start, after a reload: Starting again, under a header that says so",
-    p and shown(p.lines) == "arngz: zeopit (after a reload) | Starting again: reading the screens and windows",
+    p and shown(p.lines) == "arngz: zincit (after a reload) | Starting again: reading the screens and windows",
     p and shown(p.lines))
   p = T.on_point(st, "step", { run = "r1", i = 1, n = 3, kind = "place", app = "com.apple.Safari", display = "laptop" },
     name_of)
   check("step, after a reload: the header still says so",
-    p and p.lines[1] == "arngz: zeopit (after a reload)" and p.lines[2] == "Running... 1 of 3: placing Safari on laptop",
+    p and p.lines[1] == "arngz: zincit (after a reload)" and p.lines[2] == "Running... 1 of 3: placing Safari on laptop",
     p and shown(p.lines))
   p = T.on_point(st, "finished", { run = "r1", outcome = "done", exit = 0, placed = 3, seconds = 2 }, name_of)
   check("finished, after a reload: the header still says so, over the run's own counts",
-    p and shown(p.lines) == "arngz: zeopit (after a reload) | Finished in 2.0 s: 3 placed", p and shown(p.lines))
+    p and shown(p.lines) == "arngz: zincit (after a reload) | Finished in 2.0 s: 3 placed", p and shown(p.lines))
   local long = fresh()
   p = T.on_point(long, "start", { run = "r2", verb = "apply", desk = string.rep("d", 120), after_reload_of = "r2" }, name_of)
   check("a long desk name is cut before (after a reload), which stays in view",
@@ -453,7 +453,7 @@ do
   local p = T.on_point(st, "waiting", { run = "r1", ["for"] = "the pointer to be still", seconds = 30, still = 2 },
     name_of)
   check("waiting for the pointer: Paused, how long still and the longest, then Hands off",
-    p and shown(p.lines) == "arngz: zeopit | Paused: waiting for the pointer to be still for 2 s (up to 30 s) | "
+    p and shown(p.lines) == "arngz: zincit | Paused: waiting for the pointer to be still for 2 s (up to 30 s) | "
       .. T.HANDS_OFF, p and shown(p.lines))
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "the pointer to be still", seconds = 30 }, name_of)
   check("waiting for the pointer with no still: the line leaves that time out",
@@ -465,7 +465,7 @@ do
   again.x, again.y = MOVE.x + MOVE.w, MOVE.y + MOVE.h
   p = T.on_point(st, "step", again, name_of)
   check("the move that goes on is drawn again, with its own i and n, and its frame as it is now",
-    p and shown(p.lines) == "arngz: zeopit | Running... 5 of 12: moving Slack to desktop 2 on left | " .. T.HANDS_OFF
+    p and shown(p.lines) == "arngz: zincit | Running... 5 of 12: moving Slack to desktop 2 on left | " .. T.HANDS_OFF
       and p.step == again, p and shown(p.lines))
 
   local done = finish({ outcome = "done", exit = 0, placed = 9, created = 1, paused = 1, seconds = 21.4 })
@@ -511,14 +511,14 @@ do
   local p = T.on_point(st, "step", { run = "r1", i = 1, n = 12, kind = "remove", app = "", display = "left", desktop = 1 },
     name_of)
   check("step, remove: names the empty desktop by its ordinal and its display, then Hands off",
-    p and shown(p.lines) == "arngz: zeopit | Running... 1 of 12: removing empty desktop 1 on left | " .. T.HANDS_OFF,
+    p and shown(p.lines) == "arngz: zincit | Running... 1 of 12: removing empty desktop 1 on left | " .. T.HANDS_OFF,
     p and shown(p.lines))
   p = T.on_point(st, "step", { run = "r1", i = 2, n = 12, kind = "remove", app = "", display = "left" }, name_of)
   check("step, remove: with no ordinal it says an empty desktop",
     p and p.lines[2] == "Running... 2 of 12: removing an empty desktop on left", p and shown(p.lines))
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "desktop changes", seconds = 3 }, name_of)
   check("waiting for the desktop changes after the removals, with Hands off under it",
-    p and shown(p.lines) == "arngz: zeopit | Running... waiting for macOS to record the desktop changes (up to 3 s) | "
+    p and shown(p.lines) == "arngz: zincit | Running... waiting for macOS to record the desktop changes (up to 3 s) | "
       .. T.HANDS_OFF, p and shown(p.lines))
 
   local done = finish({ outcome = "done", exit = 0, placed = 9, removed = 1, seconds = 12.5 })
@@ -569,7 +569,7 @@ do
   apply_start(st, "r1")
   local p = T.on_point(st, "waiting", { run = "r1", ["for"] = "finding windows", place = 2, display = "main" }, name_of)
   check("visit: names the desktop shown and its display, with Hands off before any step",
-    p and shown(p.lines) == "arngz: zeopit | Running... finding windows: showing desktop 2 on main | " .. T.HANDS_OFF,
+    p and shown(p.lines) == "arngz: zincit | Running... finding windows: showing desktop 2 on main | " .. T.HANDS_OFF,
     p and shown(p.lines))
   p = T.on_point(st, "waiting", { run = "r1", ["for"] = "finding windows", display = "main" }, name_of)
   check("visit: with no place it says a desktop",
@@ -702,7 +702,7 @@ print("AT-eae7633d.7: the canvas takes no click, sits above apps, and is on ever
 do
   local level
   local log, prints, ok, err = drive(function(M, _, hs)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("waiting", { run = "r1", ["for"] = "desktop changes", seconds = 3 })
     M.point("step", { run = "r1", i = 1, n = 2, kind = "place", app = "com.apple.Safari", display = "laptop" })
     level = hs.canvas.windowLevels.status
@@ -710,7 +710,7 @@ do
   local c = log.canvases[1]
   check("the points draw without error", ok, tostring(err))
   check("one canvas for the run, its text rewritten in place", #log.canvases == 1 and c
-    and c.elements[2].text == "arngz: zeopit\nRunning... 1 of 2: placing Safari on laptop\n" .. T.HANDS_OFF,
+    and c.elements[2].text == "arngz: zincit\nRunning... 1 of 2: placing Safari on laptop\n" .. T.HANDS_OFF,
     c and tostring(c.elements[2].text))
   check("it sets no mouse callback, so a click goes to the window under it", log.mouse == 0)
   check("it is drawn at the status level", c and level ~= nil and c.level_set == level)
@@ -729,7 +729,7 @@ print("AT-eae7633d.3 (drawn): Finished lingers, and a toast with no point heard 
 
 do
   local log, _, ok, err = drive(function(M)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("finished", { run = "r1", outcome = "done", exit = 0, placed = 2, seconds = 3.5 })
   end)
   check("a run and its Finished draw without error", ok, tostring(err))
@@ -745,13 +745,13 @@ do
     and _G.arngz_toast.slots.main == nil and prints == 0)
 
   log = drive(function(M)
-    M.point("start", { run = "r2", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r2", verb = "apply", desk = "zincit" })
     M.point("finished", { run = "r2", outcome = "refused", exit = 2, first = "nope", fix = "yes" })
   end)
   linger = last_timer(log, T.LINGER_OTHER)
   check("a refused run's Finished is given the longer time", linger ~= nil and not linger.stopped)
 
-  log = drive(function(M) M.point("start", { run = "r3", verb = "apply", desk = "zeopit" }) end)
+  log = drive(function(M) M.point("start", { run = "r3", verb = "apply", desk = "zincit" }) end)
   local life = last_timer(log, T.LIFETIME)
   if life then life.fn() end
   check("a toast that hears nothing for its lifetime goes, and the apply it showed is forgotten",
@@ -765,7 +765,7 @@ print("AT-eae7633d.4 (drawn): hidden for a grab, shown again at the next point")
 do
   local hid, err_seen
   local log, _, ok, err = drive(function(M, lg)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     local c = lg.canvases[1]
     local f = c.at
     M.point("step", { run = "r1", i = 1, n = 2, kind = "move", app = "Slack", x = f.x, y = f.y + 2, w = f.w, h = 400 })
@@ -784,7 +784,7 @@ print("AT-eae7633d.5 (drawn): the notice above the running toast")
 
 do
   local log, _, ok, err = drive(function(M)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("step", { run = "r1", i = 1, n = 2, kind = "place", app = "Safari" })
     M.point("start", { run = "r2", verb = "apply", desk = "homere" })
     M.point("finished", { run = "r2", outcome = "refused", exit = 2, first = "an apply is already running" })
@@ -792,7 +792,7 @@ do
   local main, notice = log.canvases[1], log.canvases[2]
   check("the refusal draws without error, on a second canvas", ok and #log.canvases == 2 and notice ~= nil, tostring(err))
   check("the running toast keeps its text",
-    main and main.elements[2].text == "arngz: zeopit\nRunning... 1 of 2: placing Safari\n" .. T.HANDS_OFF,
+    main and main.elements[2].text == "arngz: zincit\nRunning... 1 of 2: placing Safari\n" .. T.HANDS_OFF,
     main and tostring(main.elements[2].text))
   check("the notice sits just above it", notice and main and notice.at.y + notice.at.h == main.at.y - T.GAP)
 end
@@ -803,7 +803,7 @@ print("AT-eae7633d.8: it never prints, and raises what it could not draw")
 
 do
   local log, prints, ok, err = drive(function(M)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
   end, { no_canvas = true })
   check("with no canvas to draw on, point raises", ok == false)
   check("and the error names the point", type(err) == "string" and err:find("the start point", 1, true) ~= nil, tostring(err))
@@ -826,7 +826,7 @@ do
 
   local late_ok, late_err
   log, prints, ok, err = drive(function(M, lg)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("finished", { run = "r1", outcome = "done", exit = 0, seconds = 1 })
     last_timer(lg, T.LINGER_CLEAN).fn()
     late_ok, late_err = pcall(M.point, "start", { run = "r2", verb = "apply", desk = "homere" })
@@ -893,7 +893,7 @@ do
   local mark_text, main_text
   local log, prints, ok, err = drive(function(M, lg)
     M.mark("start", STARTING, LIFE)
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("step", { run = "r1", i = 1, n = 2, kind = "place", app = "com.apple.Safari", display = "laptop" })
     mark_text = lg.canvases[1].elements[2].text
     main_text = lg.canvases[2].elements[2].text
@@ -945,7 +945,7 @@ do
   local log, _, ok, err = drive(function(M, lg)
     M.mark("start", STARTING, LIFE)
     local f = lg.canvases[1].at
-    M.point("start", { run = "r1", verb = "apply", desk = "zeopit" })
+    M.point("start", { run = "r1", verb = "apply", desk = "zincit" })
     M.point("step", { run = "r1", i = 1, n = 2, kind = "move", app = "Slack", x = f.x, y = f.y + 2, w = f.w, h = 400 })
     hid = not lg.canvases[1].showing
     main_shown = lg.canvases[2].showing

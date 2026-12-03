@@ -2,8 +2,8 @@
   "status": "ok",
   "verb": "which",
   "kind": "several",
-  "candidates": ["zeop1", "zeop2"],
+  "candidates": ["zinc1", "zinc2"],
   "report": [
-    "FIXTURE-WHICH-SEVERAL 2 desks fit and none is the current one: zeop1, zeop2"
+    "FIXTURE-WHICH-SEVERAL 2 desks fit and none is the current one: zinc1, zinc2"
   ]
 }

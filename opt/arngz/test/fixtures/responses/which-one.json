@@ -1,10 +1,10 @@
 {
   "status": "ok",
   "verb": "which",
-  "desk": "zeop1",
+  "desk": "zinc1",
   "kind": "one",
-  "candidates": [ "zeop1" ],
+  "candidates": [ "zinc1" ],
   "report": [
-    "FIXTURE-WHICH-ONE zeop1: fits"
+    "FIXTURE-WHICH-ONE zinc1: fits"
   ]
 }

@@ -982,7 +982,7 @@ do
   -- STca1b7f9 WP3 and WP4, on the orders hv's runs of 23 Nov logged. rhad's
   -- re-run (20261123T104723Z-91703), the built-in alone: Screen Sharing's
   -- gyges full screen on 423 and Parallels' kovacs on 121, and Teams wanted
-  -- from 5 on 7. zeopit's run (20261123T105242Z-55488), plugged in under two
+  -- from 5 on 7. zincit's run (20261123T105242Z-55488), plugged in under two
   -- panels: Appgate wanted from 6 on 7, past 121 and 423.
   local rhad_order = { 1, 3, 1431, 5, 423, 121, 6, 7, 1271, 1442 }
   local types = {}
@@ -1006,19 +1006,19 @@ do
       and fpassed[1].title == "gyges" and fpassed[1].space == 423 and fpassed[2].app == "Parallels Desktop",
     fpassed and #fpassed)
 
-  local zeopit_order = { 1, 3, 1431, 5, 7, 423, 121, 6 }
+  local zincit_order = { 1, 3, 1431, 5, 7, 423, 121, 6 }
   -- The panels' desktops: 8 and 9 user, 10 and 12 full screen; 13 the far
   -- display's user desktop.
   local ztypes = { [8] = "user", [9] = "user", [10] = "fullscreen", [11] = "user", [12] = "fullscreen", [13] = "user" }
-  for _, id in ipairs(zeopit_order) do ztypes[id] = types[id] or "user" end
+  for _, id in ipairs(zincit_order) do ztypes[id] = types[id] or "user" end
   local appgate = { screen = "L", space = 7, ordinal = 5, from_screen = "L", from_space = 6, app = "Appgate SDP",
     names = names }
-  local function zeopit(left_shows, right_shows, screens)
-    return { order = { L = zeopit_order, B = { 8, 10 }, A = { 9, 11, 12 }, F = { 13, 10 } }, types = ztypes,
+  local function zincit(left_shows, right_shows, screens)
+    return { order = { L = zincit_order, B = { 8, 10 }, A = { 9, 11, 12 }, F = { 13, 10 } }, types = ztypes,
       active = { L = 6, B = left_shows, A = right_shows, F = 13 }, screens = screens or { laptop, left, right },
       apps = apps }
   end
-  local went = P.move_legs(zeopit(8, 9), appgate)
+  local went = P.move_legs(zincit(8, 9), appgate)
   -- AT-dca427e7.1 (STca1b7f9 acceptance.md) cites this arm.
   check("WP3: plugged in, a carry past full-screen spaces goes round through a panel, the first by the screens' order",
     went and went.via == "B" and #went == 3, went and (tostring(went.via) .. " / " .. #went))
@@ -1037,26 +1037,26 @@ do
       and went[2].side == "left"
       and went[3].kind == "drag" and went[3].from_screen == "B" and went[3].screen == "L" and went[3].space == 7
       and not went[3].check, legs_text(went))
-  local shown_elsewhere = zeopit(8, 9)
+  local shown_elsewhere = zincit(8, 9)
   shown_elsewhere.active.L = 1
   local first_switch = P.move_legs(shown_elsewhere, appgate)
   check("WP3: a window on a desktop its display is not showing: A shows it first, nothing held",
     first_switch and #first_switch == 4 and first_switch[1].kind == "switch" and first_switch[1].screen == "L"
       and first_switch.checked == 2 and first_switch[2].check == true, first_switch and #first_switch)
-  local right_only = P.move_legs(zeopit(10, 9), appgate)
+  local right_only = P.move_legs(zincit(10, 9), appgate)
   check("WP3: a panel showing a full-screen space is not gone round through",
     right_only and right_only.via == "A" and right_only[1].screen == "A" and right_only[1].space == 9,
     right_only and tostring(right_only.via))
-  local both, bwhy2, bfix = P.move_legs(zeopit(10, 12), appgate)
+  local both, bwhy2, bfix = P.move_legs(zincit(10, 12), appgate)
   check("WP4: panels that each show a full-screen space: the fix names the one the route would take",
     both == nil and bfix == "take them out of full screen, or show a desktop on above-left, then run it again"
       and string.find(bwhy2, "Appgate SDP not moved to desktop 5 on main: ", 1, true) == 1,
     tostring(bwhy2) .. " / " .. tostring(bfix))
-  local apart, _, afix = P.move_legs(zeopit(8, 9, { laptop, far }), appgate)
+  local apart, _, afix = P.move_legs(zincit(8, 9, { laptop, far }), appgate)
   check("WP4: a display that shares no edge with A: the fix is to arrange it to",
     apart == nil and afix == "take them out of full screen, or arrange far to share an edge with main, then run it again",
     tostring(afix))
-  local far_full = zeopit(8, 9, { laptop, far })
+  local far_full = zincit(8, 9, { laptop, far })
   far_full.active.F = 10
   local _, _, ffull = P.move_legs(far_full, appgate)
   check("WP4: and to show a desktop on it, when it shows a full-screen space too",
@@ -1072,7 +1072,7 @@ do
 
   -- AT-dca427e7.2 (STca1b7f9 acceptance.md) cites this arm.
   -- WP3: where a round that failed after its first drag left the window.
-  local zs = zeopit(8, 9)
+  local zs = zincit(8, 9)
   check("WP3: a round that failed after its first drag says where the window is now, as ic worded it, with no fix",
     P.round_failure(zs, appgate, { screen = "B", space = 8 }, nil, "drag: the hold did not take window 166")
       == "Appgate SDP not moved to desktop 5 on main, and now on above-left's desktop 1: drag: the hold did not take window 166",
@@ -1106,14 +1106,14 @@ do
 
   -- A panel whose shown desktop was not read may be the way round: the move
   -- fails on that read, as it does on A's own, with no fix.
-  local blind_panel = zeopit(10, 9)
+  local blind_panel = zincit(10, 9)
   blind_panel.active.A, blind_panel.active_error = nil, { A = "activeSpaceOnScreen(A) failed" }
   local bp, bpwhy, bpfix = P.move_legs(blind_panel, appgate)
   check("WP3: a panel whose desktop could not be read, and no other way round: the move fails on the read, with no fix",
     bp == nil and bpfix == nil and bpwhy == "Appgate SDP not moved to desktop 5 on main: Parallels Desktop and Screen"
       .. " Sharing are full screen between desktop 6 and desktop 5, and what above-right shows could not be read:"
       .. " activeSpaceOnScreen(A) failed", tostring(bpwhy))
-  local untyped = zeopit(10, 9)
+  local untyped = zincit(10, 9)
   untyped.active.A = 99
   local _, uwhy2 = P.move_legs(untyped, appgate)
   check("WP3: and a panel showing a space the last observe gave no type is not taken for a full-screen one",
@@ -1469,7 +1469,7 @@ end
 
 do
   local world = F.discover_world()
-  local desk, notes = P.desk_from_world(world, { name = "zeop2" })
+  local desk, notes = P.desk_from_world(world, { name = "zinc2" })
   local d1, d2, d3 = desk.displays[1], desk.displays[2], desk.displays[3]
   check("the primary is first and each display is named by its position",
     d1.name == "main" and d2.name == "above-left" and d3.name == "above-right",
@@ -1498,7 +1498,7 @@ do
   check("an app with one window in the world carries no pattern", by_app["com.apple.mail"] ~= nil)
   -- ic's W4: these counts leave hv's line for each space and go to the run
   -- log, so P.desk_from_world returns them as data, and its notes say none.
-  local _, _, _, counts = P.desk_from_world(world, { name = "zeop2" })
+  local _, _, _, counts = P.desk_from_world(world, { name = "zinc2" })
   local total = { minimized = 0, unnamed = 0, everywhere = 0, own = 0 }
   for _, c in ipairs(counts or {}) do
     for k in pairs(total) do total[k] = total[k] + (c[k] or 0) end
@@ -1719,18 +1719,18 @@ do
       and reported(report, string.format("no desk fits the %d screen(s) present", #two_world.screens)),
     tostring(name) .. "/" .. tostring(kind) .. " " .. table.concat(report, " | "))
 
-  local twin = named("zeopit", desk_of("U-LAP", "U-BIG"))
+  local twin = named("zincit", desk_of("U-LAP", "U-BIG"))
   local fits
   both = { two_screens, twin }
   name, kind, report, fits = P.detect(both, two_world)
   check("two desks describing the same screens is several, naming both, and picks neither",
-    name == nil and kind == "several" and #fits == #both and reported(report, "homere, zeopit"),
+    name == nil and kind == "several" and #fits == #both and reported(report, "homere, zincit"),
     tostring(name) .. "/" .. tostring(kind) .. " " .. table.concat(report, " | "))
 
-  name, kind = P.detect(both, two_world, { current = "zeopit" })
+  name, kind = P.detect(both, two_world, { current = "zincit" })
   -- AT-04.4 (ST0032)
   check("and the current desk decides when it is one of them",
-    name == "zeopit" and kind == "current", tostring(name) .. "/" .. tostring(kind))
+    name == "zincit" and kind == "current", tostring(name) .. "/" .. tostring(kind))
   name, kind = P.detect(both, two_world, { current = "rhad" })
   check("a current desk that does not fit decides nothing",
     name == nil and kind == "several", tostring(name) .. "/" .. tostring(kind))
@@ -2512,21 +2512,21 @@ do
     P.save_verdict(gaps, {}) == "print" and P.save_verdict({}, { save = "x" }) == "save"
       and P.save_verdict(gaps, { save = "x", with_gaps = true }) == "save with gaps"
       and P.save_verdict(gaps, { save = "x", force = true }) == "refused")
-  local why, fix = P.save_refusal(gaps, "zeopit")
+  local why, fix = P.save_refusal(gaps, "zincit")
   check("refusal: says how many, once; a gap arngz showed has no step but --with-gaps, and arngz log (ic's R1)",
-    why == '1 window could not be named, so desk "zeopit" would leave it out'
-      and fix == "run arngz discover --save zeopit --with-gaps to save without it; arngz log names each window",
+    why == '1 window could not be named, so desk "zincit" would leave it out'
+      and fix == "run arngz discover --save zincit --with-gaps to save without it; arngz log names each window",
     tostring(why) .. " / " .. tostring(fix))
-  local _, sfix = P.save_refusal(failed, "zeopit")
+  local _, sfix = P.save_refusal(failed, "zincit")
   check("refusal: a desktop whose show failed is named to show, then --with-gaps (ic's R1)",
-    sfix == "show desktop 2 on " .. tostring(failed[1].display) .. ", then Save Desk again, or run arngz discover --save zeopit"
+    sfix == "show desktop 2 on " .. tostring(failed[1].display) .. ", then Save Desk again, or run arngz discover --save zincit"
       .. " --with-gaps to save without it", sfix)
-  local _, lfix = P.save_refusal({ { cause = "late", place = 1, display = "d" }, gaps[1] }, "zeopit")
+  local _, lfix = P.save_refusal({ { cause = "late", place = 1, display = "d" }, gaps[1] }, "zincit")
   check("refusal: a gap that came late, with one arngz showed, takes Save Desk again; no shown desktop is named",
-    lfix == "Save Desk again, or run arngz discover --save zeopit --with-gaps to save without them", lfix)
-  local _, mfix = P.save_refusal({ gaps[1], late[1], failed[1] }, "zeopit")
+    lfix == "Save Desk again, or run arngz discover --save zincit --with-gaps to save without them", lfix)
+  local _, mfix = P.save_refusal({ gaps[1], late[1], failed[1] }, "zincit")
   check("refusal: mixed causes name only the desktops a show can help, once each",
-    mfix == "show desktop 2 on " .. tostring(failed[1].display) .. ", then Save Desk again, or run arngz discover --save zeopit"
+    mfix == "show desktop 2 on " .. tostring(failed[1].display) .. ", then Save Desk again, or run arngz discover --save zincit"
       .. " --with-gaps to save without them", mfix)
 
   -- A free window (macOS's own) adds to its space's windows and not to the
