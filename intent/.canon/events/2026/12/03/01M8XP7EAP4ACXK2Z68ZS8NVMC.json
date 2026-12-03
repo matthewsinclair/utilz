@@ -1,0 +1,14 @@
+{
+  "id": "01M8XP7EAP4ACXK2Z68ZS8NVMC",
+  "ts": "2026-12-03T10:12:00.983Z",
+  "principal": "Matthew Sinclair <hello@matthewsinclair.com>",
+  "project_id": "072a1cea-7b04-4cf9-aa51-0995f6d9d7a0",
+  "op": "ac.edit",
+  "subject": {
+    "type": "ac",
+    "id": "ST0034/AC-01.6"
+  },
+  "payload": {
+    "text": "Live, on hv's machine: arngz apply zinchq then arngz diff zinchq reads no change with Appgate SDP present, which makes acceptance.sh apply zinchq passable for ST0032's AC-01.4 and AC-01.5."
+  }
+}

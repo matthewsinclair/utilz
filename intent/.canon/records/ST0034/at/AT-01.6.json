@@ -1,7 +1,7 @@
 {
   "id": "AT-01.6",
   "kind": "non-test",
-  "prose": "hv runs arngz apply zeophq then arngz diff zeophq with Appgate SDP present, and diff reads no change",
+  "prose": "hv runs arngz apply zinchq then arngz diff zinchq with Appgate SDP present, and diff reads no change",
   "covers": [
     "AC-01.6"
   ],

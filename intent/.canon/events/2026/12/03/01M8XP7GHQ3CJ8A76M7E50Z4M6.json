@@ -1,0 +1,14 @@
+{
+  "id": "01M8XP7GHQ3CJ8A76M7E50Z4M6",
+  "ts": "2026-12-03T10:12:03.256Z",
+  "principal": "Matthew Sinclair <hello@matthewsinclair.com>",
+  "project_id": "072a1cea-7b04-4cf9-aa51-0995f6d9d7a0",
+  "op": "ac.edit",
+  "subject": {
+    "type": "ac",
+    "id": "ST6ae5a79baaa93e17/AC-5c7ba397.8"
+  },
+  "payload": {
+    "text": "In the live run, each Screen Sharing window goes to its own entry's place in rhad and in zincit, and no other window is carried or stretched. (From STca1b7f9's AC-b9d4e976.8, in its words. spcz's design rewords it.)"
+  }
+}
