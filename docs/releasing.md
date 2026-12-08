@@ -11,7 +11,7 @@ hv runs the cut, because it tags and pushes. Every read-only step below is anyon
 - **The tree is clean.** The pre-flight step refuses anything dirty outside what the release owns, untracked files included. The legs step fails the cut if a gate writes to the tree.
 - **Every node holds its writes for the whole cut**, `intent wb` pickups and heartbeats included.
 - **The gate is `bin/devbin check all`.** `bin/devbin test estate` (`tools/test-estate`, every suite under the bash 3.2.57 macOS ships) runs before the cut, not in it. A dry run runs no gate.
-- **CI is read on the candidate, before the tag.** The legs step pushes the release commit to `candidate/<tag>`, which runs `tests.yml` with every leg, the macOS legs included. The core's `bin/devbin ci-state` reads that ref's runs. A red candidate, or no verdict within `release.ci.wait` (60 minutes by default), stops the cut with nothing tagged, and the candidate is deleted.
+- **CI is read on the candidate, before the tag.** The legs step pushes the release commit to `candidate/<tag>`, then starts `tests.yml` on it by `workflow_dispatch`, because a branch push starts no run. That dispatch sends no `macos` input, so the candidate's run has no macOS jobs (devbin#Ie737547). The core's `bin/devbin ci-state` reads that ref's runs. A red candidate, or no verdict within `release.ci.wait` (60 minutes by default), stops the cut with nothing tagged, and the candidate is deleted.
 - **The tag is bare and annotated**: `2.15.0`, never `v2.15.0`. Its message is the CHANGELOG section's body.
 
 ## The cut
@@ -20,19 +20,19 @@ hv runs the cut, because it tags and pushes. Every read-only step below is anyon
 2. `bin/devbin release --minor --dry-run` makes every read of the cut and none of its writes, and runs no gate. It refuses wherever the cut would. `--patch` and `--major` choose the other bumps, and `X.Y.Z` names a version.
 3. `bin/devbin release --minor --yes`, run by hv. `--yes` answers the confirm step, so nothing asks again before the tap. Each step reads its postcondition first, so a re-run continues where the cut stopped.
 
-| Step | Name       | What it does                                                                        |
-| ---- | ---------- | ----------------------------------------------------------------------------------- |
-| 1    | resolve    | the version and the tag                                                             |
-| 2    | pre-flight | the branch, the tree, the note, every remote, and that the candidate's push runs CI |
-| 3    | confirm    | asks once, naming the tag, the candidate, the pushes, the object and the formula    |
-| 4    | stamp      | the version files and the CHANGELOG's date                                          |
-| 5    | commit     | the release commit                                                                  |
-| 6    | legs       | `check all`, the macOS stage signing Menuz.app, and the candidate's CI              |
-| 7    | tag        | bare, annotated, once every leg is green                                            |
-| 8    | push       | every remote, then the candidate is deleted                                         |
-| 9    | object     | the release object, then `Menuz.app.zip` attached                                   |
-| 10   | formula    | `formula publish --pull`: the formula to the tap, then this machine's clone         |
-| 11   | after      | skipped: Utilz declares no `after:`                                                 |
+| Step | Name       | What it does                                                                                |
+| ---- | ---------- | ------------------------------------------------------------------------------------------- |
+| 1    | resolve    | the version and the tag                                                                     |
+| 2    | pre-flight | the branch, the tree, the note, every remote, and that a dispatch starts the candidate's CI |
+| 3    | confirm    | asks once, naming the tag, the candidate, the pushes, the object and the formula            |
+| 4    | stamp      | the version files and the CHANGELOG's date                                                  |
+| 5    | commit     | the release commit                                                                          |
+| 6    | legs       | `check all`, the macOS stage signing Menuz.app, and the candidate's CI                      |
+| 7    | tag        | bare, annotated, once every leg is green                                                    |
+| 8    | push       | every remote, then the candidate is deleted                                                 |
+| 9    | object     | the release object, then `Menuz.app.zip` attached                                           |
+| 10   | formula    | `formula publish --pull`: the formula to the tap, then this machine's clone                 |
+| 11   | after      | skipped: Utilz declares no `after:`                                                         |
 
 **The version.** `--minor` bumps the newest tag that matches the template `{version}`, so only a bare `X.Y.Z` tag counts. The old tags `v1.0.0` to `v2.6.1` are not candidates. The dry run shows which version a bump resolves.
 
