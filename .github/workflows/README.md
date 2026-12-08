@@ -4,23 +4,19 @@ Each workflow's comments say why each step is as it is. This file names the jobs
 
 ## Utilz Tests (`tests.yml`)
 
-It runs on a push to `main` or to `candidate/**`, on a pull request to `main`, and on a manual dispatch. A push that changes only `intent/whiteboard/` and `intent/.canon/` starts no run. A newer push cancels the run it supersedes. No tag starts a run: the release core pushes the release commit to `candidate/<tag>` and reads CI there before it tags ([docs/releasing.md](../../docs/releasing.md)).
+It runs on a push of a release tag and on a dispatch, and on nothing else (devbin#I811bd27). A cut dispatches it on `candidate/<tag>` and reads that run before it tags ([docs/releasing.md](../../docs/releasing.md)). `bin/devbin ci --ref <ref>` starts a run, and `--macos` adds the macOS jobs. A newer dispatch on a ref cancels the run that it supersedes.
 
-| Job            | Name                  | When                                                   | What it does                                                                                           |
-| -------------- | --------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `test-linux`   | Test on Ubuntu        | every run                                              | `tools/ci-suites` on Ubuntu, with bats-core 1.12.0                                                     |
-| `test-macos`   | Test on macOS         | candidate push, dispatch                               | `tools/ci-suites` on macOS, with Homebrew's bats-core                                                  |
-| `shellcheck`   | Shell Script Analysis | every run                                              | `shellcheck -x` on the shell files in `bin/`, `opt/` and `tools/`, except tests and the vendored core  |
-| `rust`         | Rust (os)             | Ubuntu every run, macOS on candidate push and dispatch | Each crate's build and tests, and prez's `crate/test/*.sh` suites, with a cargo cache, bound at 25 min |
-| `clippy`       | Rust Lint (clippy)    | every run                                              | `cargo fmt --check` and clippy with `-D warnings`, on every crate                                      |
-| `menuz-app`    | menuz app (macOS)     | candidate push, dispatch                               | Menuz.app built and tested by Xcode, unsigned                                                          |
-| `test-summary` | Test Summary          | every run that is not cancelled                        | Reads every job's result, and fails when one failed                                                    |
+| Job            | Name                  | When                                                  | What it does                                                                                           |
+| -------------- | --------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `test-linux`   | Test on Ubuntu        | every run                                             | `tools/ci-suites` on Ubuntu, with bats-core 1.12.0                                                     |
+| `test-macos`   | Test on macOS         | a dispatch with macos true                            | `tools/ci-suites` on macOS, with Homebrew's bats-core                                                  |
+| `shellcheck`   | Shell Script Analysis | every run                                             | `shellcheck -x` on the shell files in `bin/`, `opt/` and `tools/`, except tests and the vendored core  |
+| `rust`         | Rust (os)             | Ubuntu every run, macOS on a dispatch with macos true | Each crate's build and tests, and prez's `crate/test/*.sh` suites, with a cargo cache, bound at 25 min |
+| `clippy`       | Rust Lint (clippy)    | every run                                             | `cargo fmt --check` and clippy with `-D warnings`, on every crate                                      |
+| `menuz-app`    | menuz app (macOS)     | a dispatch with macos true                            | Menuz.app built and tested by Xcode, unsigned                                                          |
+| `test-summary` | Test Summary          | every run that is not cancelled                       | Reads every job's result, and fails when one failed                                                    |
 
 Every job fails the run when it fails. `tools/ci-suites` is the one roster for both test jobs. It runs `utilz test` for the dispatcher, then each utility's suite. For prez it runs `prez.bats` alone, because the `rust` job builds and tests prez's crate. The file says why.
-
-## PR Checks (`pr-checks.yml`)
-
-It runs on a pull request. Its jobs are `check-documentation`, `test-coverage`, `commit-message-check`, `pr-size-check` and `utility-metadata-check`.
 
 ## Run the tests locally
 

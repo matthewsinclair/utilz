@@ -1,0 +1,9 @@
+# Runner labels that actionlint's own list does not know yet.
+#
+# xcode-27 is a GitHub-HOSTED image, not a self-hosted one: the Xcode 27
+# preview on macOS 27, which tests.yml's menuz-app job runs on. actionlint has
+# no other way to accept a label newer than its list, so the label is declared
+# here. Remove it once actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - xcode-27

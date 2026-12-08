@@ -1,35 +1,36 @@
 name: Utilz Tests
 
 on:
+  # A RELEASE TAG AND ON DEMAND ONLY (devbin#I811bd27). No branch push and no
+  # pull request starts a run. The tag filter is release.tag, {version}, with
+  # {version} as *, because Utilz tags bare (2.15.0). A cut starts its
+  # candidate's run itself, by workflow_dispatch on candidate/<tag>, through
+  # the code of `bin/devbin ci`, and reads that run before anything is tagged.
+  # GitHub reads no path filter on a tag push, so the path filters went with
+  # the branch push.
   push:
-    branches: [ main, 'candidate/**' ]
-    # A release's candidate: Devbin's cut pushes the release commit to
-    # candidate/<tag> and reads CI on it before anything is tagged, and the
-    # macOS jobs below run on it. NO TAG STARTS A RUN: the tag is pushed only
-    # once the candidate is green, on the commit it names, so a run of its own
-    # would test a commit already proven (ST0031/04).
-    #
-    # A push that only moves the whiteboard is not a code change. A candidate
-    # is a branch push, so GitHub evaluates these filters for it too, and the
-    # release commit changes VERSION and CHANGELOG.md, outside both trees: they
-    # never suppress a candidate's run, as the cut's pre-flight asks of
-    # bin/devbin ci-state --fires before it pushes.
-    paths-ignore:
-      - 'intent/whiteboard/**'
-      # BOTH PATHS OR NEITHER (devbin#0110): GitHub skips a push only when EVERY
-      # changed path matches, and `intent wb` writes a canon event beside the
-      # board view it renders -- so the whiteboard line ALONE suppresses nothing
-      # a node actually does. Justified by what no job READS, not by a hit rate:
-      # no job here opens either tree, and that stays true as habits change.
-      - 'intent/.canon/**'
-  pull_request:
-    branches: [ main ]
+    tags: ['*']
+  # ON DEMAND: `bin/devbin ci --ref <ref>`, with --macos for the macOS jobs.
   workflow_dispatch:
+    inputs:
+      macos:
+        description: Run the macOS jobs (devbin#Ie737547 keeps them off a cut's candidate)
+        type: boolean
+        default: false
 
-# A newer push cancels the run it supersedes (issue 0046, hv's fleet CI ruling
-# of 2026-09-21, half 2). Keyed on the event name as well as the ref, so a
-# manual run and a push on the same ref do not cancel each other, and a pull
-# request is a group of its own.
+# SUPERSEDED RUNS ARE CANCELLED (issue 0046, devbin#0108).
+#
+# THE EVENT IS PART OF THE KEY, which is not decoration: a tag's push and a
+# workflow_dispatch on that tag share a ref, so a group keyed on the ref alone
+# would let a dispatch cancel the tag's run, or the tag's push cancel an
+# on-demand macOS run after its ten-times minutes had already been spent. A
+# newer dispatch on one ref cancels the run an older one started, so a second
+# `bin/devbin ci` on a branch replaces the first. A candidate carries its own
+# ref, so a release's run is never cancelled by a dispatch on main.
+#
+# WHAT THIS ADDS is narrower than it reads: GitHub already replaces a PENDING
+# run in the same group. `cancel-in-progress` adds the one that is RUNNING,
+# which is where the minutes actually are.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -99,11 +100,10 @@ jobs:
   test-macos:
     name: Test on macOS
     runs-on: macos-latest
-    # macOS on a candidate push or a manual run, never on every push (hv's
-    # fleet ruling of 2026-09-22, uniform across the fleet whatever a
-    # repository's visibility: issue 0046). The candidate is the release
-    # commit, which the cut pushes to candidate/<tag> before it tags.
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/candidate/') }}
+    # macOS only when asked: a dispatch with macos true (devbin#I811bd27,
+    # issue 0046). A tag push, a cut's candidate and any other dispatch skip
+    # it, and test-summary accepts that skip.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.macos == true }}
 
     steps:
     - uses: actions/checkout@v7.0.1
@@ -214,7 +214,7 @@ jobs:
         while IFS= read -r s; do
           case "$s" in
             *.sh) FILES+=("$s") ;;
-            *) if file "$s" | grep -q "shell script"; then FILES+=("$s"); fi ;;
+            *) if grep -q "shell script" <<< "$(file "$s")"; then FILES+=("$s"); fi ;;
           esac
         done < <( (find bin opt tools -type f \( -perm -u+x -o -name '*.sh' \) \
                    -not -path "*/test/*" -not -path "*/.venv/*" \
@@ -249,8 +249,8 @@ jobs:
       matrix:
         # The same gate as test-macos, in the matrix rather than in a job-level
         # `if`, because an `if` drops the WHOLE job and this one must keep its
-        # Ubuntu leg on every push (issue 0046).
-        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/candidate/')) && '["ubuntu-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+        # Ubuntu leg on every run (issue 0046).
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.macos == true) && '["ubuntu-latest","macos-latest"]' || '["ubuntu-latest"]') }}
 
     steps:
     - uses: actions/checkout@v7.0.1
@@ -497,8 +497,8 @@ jobs:
 
   menuz-app:
     name: menuz app (macOS)
-    # Menuz.app built and tested by Xcode, on a candidate push or a manual run
-    # only (Gtools' gate, and the fleet's: issue 0046), so a push to main is
+    # Menuz.app built and tested by Xcode, only on a dispatch with macos true
+    # (devbin#I811bd27, issue 0046), so a tag push and a cut's candidate are
     # never an Xcode build. UNSIGNED, and it reads no secrets and attaches
     # nothing: signing, notarising and publishing the release asset are the
     # maintainer's, on their machine (D12, devbin's built-in bin/devbin macos,
@@ -515,7 +515,7 @@ jobs:
     # image's default moves, and on an image without 27.1 xcodebuild -version
     # fails.
     runs-on: xcode-27
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/candidate/') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.macos == true }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
 
@@ -579,7 +579,7 @@ jobs:
       SHELLCHECK: ${{ needs.shellcheck.result }}
       RUST: ${{ needs.rust.result }}
       CLIPPY: ${{ needs.clippy.result }}
-      MACOS_REQUIRED: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/candidate/') }}
+      MACOS_REQUIRED: ${{ github.event_name == 'workflow_dispatch' && inputs.macos == true }}
 
     steps:
     - name: Summary
@@ -604,10 +604,9 @@ jobs:
         required "rust"       "$RUST"
         required "clippy"     "$CLIPPY"
 
-        # macOS runs on a candidate push or a manual run only, so a SKIP is
-        # the expected outcome on a push to main and a failure on a candidate.
-        # Without this the whole run goes red on every push, and it does so on
-        # the NEXT push rather than on the commit that gated the legs.
+        # macOS runs only on a dispatch with macos true, so a SKIP is the
+        # expected outcome on every other run and a failure on that dispatch.
+        # Without this, every run that skips macOS goes red.
         # menuz-app runs on the same condition, so it is judged the same way.
         macos_leg() {
           case "$MACOS_REQUIRED:$2" in
